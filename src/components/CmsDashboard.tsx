@@ -1,5 +1,4 @@
 import { useState, useMemo, type ChangeEvent, type FormEvent } from 'react';
-import { signOut } from 'firebase/auth';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -24,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { auth } from '@/lib/firebase';
+import { supabase } from '@/lib/supabase';
 import {
   createProject,
   deleteProject,
@@ -118,8 +117,8 @@ export function CmsDashboard({
   const draftCount = projects.length - publishedCount;
 
   const handleLogout = async () => {
-    if (auth) {
-      await signOut(auth);
+    if (supabase) {
+      await supabase.auth.signOut();
     }
     toast.success('Signed out of Admin CMS');
     onNavigate('/');
@@ -129,7 +128,7 @@ export function CmsDashboard({
     setIsSeeding(true);
     try {
       await seedInitialProjects(SEED_PROJECTS);
-      toast.success('Seeded 8 initial portfolio projects to Firestore');
+      toast.success('Seeded 8 initial portfolio projects to Supabase');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to seed projects');
     } finally {
@@ -159,7 +158,7 @@ export function CmsDashboard({
         );
       }
       await deleteProject(projectId);
-      toast.success('Project deleted from Firestore');
+      toast.success('Project deleted from Supabase');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete project');
     } finally {
@@ -237,7 +236,7 @@ export function CmsDashboard({
         await createProject(payload);
         setCmsSearch('');
         setCmsCategoryFilter('all');
-        toast.success(`Created "${payload.title}" in Firestore`);
+        toast.success(`Created "${payload.title}" in Supabase`);
       } else {
         await updateProject(payload.id, payload);
         toast.success(`Saved changes to "${payload.title}"`);
@@ -277,7 +276,7 @@ export function CmsDashboard({
       if (!editingProject.isNew) {
         await updateProject(editingProject.id, { gallery: nextGallery });
       }
-      toast.success(`Uploaded ${files.length} image(s) to Firebase Storage`);
+      toast.success(`Uploaded ${files.length} image(s) to Supabase Storage`);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Image upload failed');
     } finally {
@@ -317,7 +316,7 @@ export function CmsDashboard({
     setIsSavingSettings(true);
     try {
       await updateSiteSettings(settingsDraft);
-      toast.success('Site settings saved to Firestore');
+      toast.success('Site settings saved to Supabase');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Failed to save site settings');
     } finally {
@@ -472,16 +471,16 @@ export function CmsDashboard({
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
-          {/* SEED BANNER WHEN FIRESTORE PROJECTS IS EMPTY */}
+          {/* SEED BANNER WHEN SUPABASE PROJECTS TABLE IS EMPTY */}
           {projects.length === 0 && (
             <Card className="mb-6 flex flex-col items-start justify-between gap-4 border-blue-200 bg-blue-50/70 p-5 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-semibold text-zinc-950">
-                  Firestore &quot;projects&quot; collection is empty
+                  Supabase &quot;projects&quot; table is empty
                 </h2>
                 <p className="mt-1 text-xs text-zinc-600">
                   Seed the 8 initial portfolio case studies (MyLab, SIPLah, Absensia, Kraton,
-                  DoveHero.ai, Orca Biotech, Anggun Deary, Decathlon) into Firestore.
+                  DoveHero.ai, Orca Biotech, Anggun Deary, Decathlon) into Supabase.
                 </p>
               </div>
               <Button onClick={handleSeedProjects} disabled={isSeeding}>
@@ -622,7 +621,7 @@ export function CmsDashboard({
                   <div>
                     <h2 className="text-base font-semibold text-zinc-950">Quick Actions</h2>
                     <p className="mt-1 text-xs text-zinc-500">
-                      Manage portfolio content synced in real time with Firestore.
+                      Manage portfolio content synced in real time with Supabase.
                     </p>
                     <div className="mt-5 space-y-2.5">
                       <Button className="w-full justify-start" onClick={handleCreateNewProject}>
@@ -842,7 +841,7 @@ export function CmsDashboard({
                       </Badge>
                     </div>
                     <p className="text-xs text-zinc-500">
-                      Edit case study content, layout span, and Firebase Storage gallery.
+                      Edit case study content, layout span, and Supabase Storage gallery.
                     </p>
                   </div>
                 </div>
@@ -1062,7 +1061,7 @@ export function CmsDashboard({
                           Multi-Image Gallery ({editingProject.gallery.length})
                         </h2>
                         <p className="mt-0.5 text-xs text-zinc-500">
-                          Upload images directly to Firebase Storage, edit captions, or reorder.
+                          Upload images directly to Supabase Storage, edit captions, or reorder.
                         </p>
                       </div>
                     </div>
@@ -1084,7 +1083,7 @@ export function CmsDashboard({
                       )}
                       <span className="mt-2 text-sm font-medium text-zinc-900">
                         {isUploadingImages
-                          ? 'Uploading to Firebase Storage...'
+                          ? 'Uploading to Supabase Storage...'
                           : 'Click to upload multiple images'}
                       </span>
                       <span className="mt-0.5 text-xs text-zinc-500">

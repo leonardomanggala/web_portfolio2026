@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import type { User } from '@supabase/supabase-js';
 import { Toaster, toast } from 'sonner';
-import { auth, isFirebaseConfigured } from '@/lib/firebase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { subscribeProjects, subscribeSiteSettings } from '@/lib/projectsService';
 import { DEFAULT_SITE_SETTINGS, SEED_PROJECTS } from '@/data/seedProjects';
 import type { Project, SiteSettings } from '@/types/portfolio';
@@ -25,10 +25,10 @@ function normalizePath(pathname: string): AppRoute {
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => normalizePath(window.location.pathname));
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
 
   const [projects, setProjects] = useState<Project[]>(
-    isFirebaseConfigured ? [] : SEED_PROJECTS
+    isSupabaseConfigured ? [] : SEED_PROJECTS
   );
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
@@ -49,12 +49,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) return;
-    const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
+    if (!isSupabaseConfigured || !supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setAuthReady(true);
     });
-    return () => unsubAuth();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthReady(true);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -63,7 +72,7 @@ export default function App() {
         setProjects(items);
       },
       (error) => {
-        toast.error(`Firestore projects error: ${error.message}`);
+        toast.error(`Supabase projects error: ${error.message}`);
       }
     );
     const unsubSettings = subscribeSiteSettings(
@@ -71,7 +80,7 @@ export default function App() {
         setSiteSettings(settings);
       },
       (error) => {
-        toast.error(`Firestore settings error: ${error.message}`);
+        toast.error(`Supabase settings error: ${error.message}`);
       }
     );
     return () => {

@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { ArrowLeft, AlertTriangle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { auth, isFirebaseConfigured } from '@/lib/firebase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,20 +21,27 @@ export function AdminLogin({ onNavigate }: AdminLoginProps) {
     e.preventDefault();
     setError('');
 
-    if (!isFirebaseConfigured || !auth) {
-      setError('Firebase is not configured. Please add your credentials in .env.local.');
+    if (!isSupabaseConfigured || !supabase) {
+      setError('Supabase is not configured. Please add your credentials in .env.local.');
       return;
     }
 
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (authError) {
+        setError(authError.message);
+        return;
+      }
       toast.success('Signed in to Portfolio CMS');
       onNavigate('/admin');
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Failed to sign in. Please check your credentials.';
-      setError(message.replace('Firebase: ', ''));
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -45,7 +51,7 @@ export function AdminLogin({ onNavigate }: AdminLoginProps) {
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 text-zinc-950">
       <div className="absolute left-4 top-4 sm:left-8 sm:top-6">
         <Button variant="ghost" size="sm" onClick={() => onNavigate('/')}>
-          <ArrowLeft className="h-4 w-4" /> Back to Portfolio
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Portfolio
         </Button>
       </div>
 
@@ -58,16 +64,17 @@ export function AdminLogin({ onNavigate }: AdminLoginProps) {
             Sign in to CMS
           </CardTitle>
           <CardDescription className="text-sm text-zinc-500">
-            Enter your Firebase Auth admin credentials to manage portfolio projects.
+            Enter your Supabase Auth admin credentials to manage portfolio projects.
           </CardDescription>
         </CardHeader>
 
         <CardContent>
-          {!isFirebaseConfigured && (
+          {!isSupabaseConfigured && (
             <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Firebase environment variables are not set in <code className="font-mono">.env.local</code>.
+                Supabase environment variables are not set in{' '}
+                <code className="font-mono">.env.local</code>.
               </span>
             </div>
           )}
@@ -108,7 +115,7 @@ export function AdminLogin({ onNavigate }: AdminLoginProps) {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Signing In...
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Signing In...
                 </>
               ) : (
                 'Sign In'
