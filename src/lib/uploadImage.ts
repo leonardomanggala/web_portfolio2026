@@ -1,4 +1,9 @@
-import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import {
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject,
+} from 'firebase/storage';
 import { storage } from './firebase';
 
 export interface UploadedImageResult {
@@ -8,7 +13,7 @@ export interface UploadedImageResult {
 
 /**
  * Uploads a project image file to Firebase Storage at `portfolio/{projectId}/{timestamp}_{filename}`
- * and returns its public download URL and storage path.
+ * following the official Firebase Web SDK v9+ modular uploadBytesResumable pattern.
  */
 export async function uploadProjectImage(
   projectId: string,
@@ -22,11 +27,12 @@ export async function uploadProjectImage(
   const storagePath = `portfolio/${projectId}/${Date.now()}_${safeName}`;
   const storageRef = ref(storage, storagePath);
 
-  await uploadBytes(storageRef, file, {
+  const metadata = {
     contentType: file.type || 'image/jpeg',
-  });
+  };
 
-  const url = await getDownloadURL(storageRef);
+  const snapshot = await uploadBytesResumable(storageRef, file, metadata);
+  const url = await getDownloadURL(snapshot.ref);
   return { url, path: storagePath };
 }
 
