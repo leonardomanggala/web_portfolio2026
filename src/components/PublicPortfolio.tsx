@@ -122,7 +122,9 @@ export function PublicPortfolio({
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (!el) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   const getPublicGridSpanClass = (span: Project['gridSpan']) => {
@@ -143,6 +145,12 @@ export function PublicPortfolio({
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] antialiased selection:bg-[#0338C0] selection:text-white">
+      <a
+        href="#selected-work"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#0338C0] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to selected work
+      </a>
       {/* 1. STICKY MINIMAL HEADER */}
       <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-[#FAFAFA]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 md:px-12">
@@ -312,8 +320,17 @@ export function PublicPortfolio({
                 return (
                   <article
                     key={project.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open case study: ${project.title}`}
                     onClick={() => setSelectedProjectId(project.id)}
-                    className={`group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all duration-300 hover:border-neutral-400 hover:shadow-sm ${getPublicGridSpanClass(
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProjectId(project.id);
+                      }
+                    }}
+                    className={`group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors duration-200 hover:border-neutral-400 ${getPublicGridSpanClass(
                       project.gridSpan
                     )} ${isFullFeatured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'}`}
                   >
@@ -327,11 +344,11 @@ export function PublicPortfolio({
                             : 'h-60 border-b'
                       }`}
                     >
-                      <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
+                      <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
                         <SlideVisual slide={coverSlide} accentColor={project.accentColor} />
                       </div>
                       <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/90 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 backdrop-blur-sm tabular-nums">
-                        <ImageIcon className="h-3 w-3 text-[#0338C0]" />
+                        <ImageIcon className="h-3 w-3 text-[#0338C0]" aria-hidden="true" />
                         {project.gallery?.length || 0} visuals
                       </span>
                     </div>
@@ -347,7 +364,10 @@ export function PublicPortfolio({
                           <span className="font-mono text-[11px] font-medium text-[#0338C0]">
                             {project.index} / {project.categoryLabel}
                           </span>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#09090B]" />
+                          <ArrowUpRight
+                            className="h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#09090B]"
+                            aria-hidden="true"
+                          />
                         </div>
                         <h3
                           className={`mt-2 font-semibold tracking-tight text-[#09090B] ${
@@ -566,10 +586,10 @@ export function PublicPortfolio({
                 {/* MULTI-IMAGE GALLERY */}
                 <div>
                   <div className="mb-3 flex items-center justify-between">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                       Visual Gallery ({selectedProject.gallery?.length || 0} Slides)
-                    </h4>
-                    <span className="font-mono text-[10px] text-neutral-400">
+                    </h3>
+                    <span className="font-mono text-[10px] text-neutral-500">
                       Click any visual to zoom
                     </span>
                   </div>
@@ -579,10 +599,11 @@ export function PublicPortfolio({
                       <button
                         key={slide.id}
                         type="button"
+                        aria-label={`Zoom visual ${idx + 1}: ${slide.caption}`}
                         onClick={() =>
                           setLightboxState({ projectId: selectedProject.id, slideIndex: idx })
                         }
-                        className={`group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition-all hover:border-[#0338C0] hover:shadow-sm ${
+                        className={`group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-left transition-colors duration-200 hover:border-[#0338C0] ${
                           idx === 0 ? 'sm:col-span-2' : ''
                         }`}
                       >
@@ -591,14 +612,14 @@ export function PublicPortfolio({
                             idx === 0 ? 'h-56 sm:h-64' : 'h-44'
                           }`}
                         >
-                          <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
+                          <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
                             <SlideVisual slide={slide} accentColor={selectedProject.accentColor} />
                           </div>
                           <span className="absolute left-3 top-3 rounded bg-white/90 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 shadow-2xs backdrop-blur-sm">
                             {slide.type}
                           </span>
-                          <span className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                            <Maximize2 className="h-3.5 w-3.5" />
+                          <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </span>
                         </div>
                         <div className="px-3.5 py-2.5">
@@ -614,9 +635,9 @@ export function PublicPortfolio({
                 {/* Challenges */}
                 {selectedProject.challenges?.length > 0 && (
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
                       The Challenge
-                    </h4>
+                    </h3>
                     <div className="space-y-2">
                       {selectedProject.challenges.map((c, idx) => (
                         <div
@@ -634,9 +655,9 @@ export function PublicPortfolio({
                 {selectedProject.isMyLab && (
                   <div>
                     <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                         User Personas
-                      </h4>
+                      </h3>
                       <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] text-amber-800">
                         Directional survey (~3 users)
                       </span>
@@ -697,9 +718,9 @@ export function PublicPortfolio({
                 {/* Proposed Workflow */}
                 {selectedProject.workflow?.length > 0 && (
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
                       Proposed Workflow
-                    </h4>
+                    </h3>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {selectedProject.workflow.map((step) => (
                         <div
@@ -716,9 +737,9 @@ export function PublicPortfolio({
                 {/* Color Palette */}
                 {selectedProject.colors?.length > 0 && (
                   <div>
-                    <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
                       Color System (Click to Copy)
-                    </h4>
+                    </h3>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                       {selectedProject.colors.map((color) => (
                         <button
@@ -750,6 +771,9 @@ export function PublicPortfolio({
       {/* FULL-SCREEN LIGHTBOX ZOOM */}
       {lightboxState && lightboxProject && lightboxProject.gallery.length > 0 && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Image lightbox: ${lightboxProject.title}`}
           className="fixed inset-0 z-[70] flex flex-col justify-between bg-black/92 p-4 text-white backdrop-blur-md sm:p-6"
           onClick={() => setLightboxState(null)}
         >
@@ -763,10 +787,12 @@ export function PublicPortfolio({
               </span>
             </div>
             <button
+              type="button"
+              aria-label="Close lightbox"
               onClick={() => setLightboxState(null)}
-              className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -775,6 +801,8 @@ export function PublicPortfolio({
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
+              aria-label="Previous image"
               onClick={() =>
                 setLightboxState((prev) =>
                   prev
@@ -787,9 +815,9 @@ export function PublicPortfolio({
                     : null
                 )
               }
-              className="absolute left-0 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20 sm:-left-14"
+              className="absolute left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:-left-14"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
 
             <div className="h-[55vh] w-full overflow-hidden rounded-xl border border-white/15 bg-white shadow-2xl">
@@ -800,6 +828,8 @@ export function PublicPortfolio({
             </div>
 
             <button
+              type="button"
+              aria-label="Next image"
               onClick={() =>
                 setLightboxState((prev) =>
                   prev
@@ -810,9 +840,9 @@ export function PublicPortfolio({
                     : null
                 )
               }
-              className="absolute right-0 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20 sm:-right-14"
+              className="absolute right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:-right-14"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -827,6 +857,8 @@ export function PublicPortfolio({
               {lightboxProject.gallery.map((slide, idx) => (
                 <button
                   key={slide.id}
+                  type="button"
+                  aria-label={`View slide ${idx + 1}: ${slide.caption}`}
                   onClick={() => setLightboxState({ ...lightboxState, slideIndex: idx })}
                   className={`h-12 w-20 shrink-0 overflow-hidden rounded-md border-2 transition-all ${
                     idx === lightboxState.slideIndex

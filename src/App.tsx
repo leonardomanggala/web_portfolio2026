@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Toaster } from 'sonner';
 import { auth, isFirebaseConfigured } from '@/lib/firebase';
@@ -6,8 +6,13 @@ import { subscribeProjects, subscribeSiteSettings } from '@/lib/projectsService'
 import { DEFAULT_SITE_SETTINGS, SEED_PROJECTS } from '@/data/seedProjects';
 import type { Project, SiteSettings } from '@/types/portfolio';
 import { PublicPortfolio } from '@/components/PublicPortfolio';
-import { AdminLogin } from '@/components/AdminLogin';
-import { CmsDashboard } from '@/components/CmsDashboard';
+
+const AdminLogin = lazy(() =>
+  import('@/components/AdminLogin').then((m) => ({ default: m.AdminLogin }))
+);
+const CmsDashboard = lazy(() =>
+  import('@/components/CmsDashboard').then((m) => ({ default: m.CmsDashboard }))
+);
 
 type AppRoute = '/' | '/login' | '/admin';
 
@@ -65,7 +70,6 @@ export default function App() {
     };
   }, []);
 
-  // Route guard: redirect /admin -> /login if not authenticated
   useEffect(() => {
     if (authReady && route === '/admin' && !user) {
       navigate('/login');
@@ -83,14 +87,30 @@ export default function App() {
   return (
     <>
       {route === '/login' ? (
-        <AdminLogin onNavigate={navigate} />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-sm text-zinc-500">
+              Loading sign in...
+            </div>
+          }
+        >
+          <AdminLogin onNavigate={navigate} />
+        </Suspense>
       ) : route === '/admin' && user ? (
-        <CmsDashboard
-          projects={projects}
-          siteSettings={siteSettings}
-          userEmail={user.email || 'admin'}
-          onNavigate={navigate}
-        />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-sm text-zinc-500">
+              Loading CMS...
+            </div>
+          }
+        >
+          <CmsDashboard
+            projects={projects}
+            siteSettings={siteSettings}
+            userEmail={user.email || 'admin'}
+            onNavigate={navigate}
+          />
+        </Suspense>
       ) : (
         <PublicPortfolio
           projects={projects}

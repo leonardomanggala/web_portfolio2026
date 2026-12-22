@@ -17,6 +17,8 @@ export function SlideVisual({
       <img
         src={slide.url}
         alt={slide.caption || 'Project visual'}
+        loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover"
       />
     );

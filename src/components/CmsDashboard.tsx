@@ -343,7 +343,7 @@ export function CmsDashboard({
         </div>
 
         <div className="space-y-1 p-3">
-          <p className="px-2 pb-1.5 text-[11px] font-medium text-zinc-400">Platform</p>
+          <p className="px-2 pb-1.5 text-[11px] font-medium text-zinc-500">Platform</p>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = cmsTab === item.id;
@@ -418,10 +418,11 @@ export function CmsDashboard({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Open navigation menu"
               className="md:hidden"
               onClick={() => setMobileMenuOpen(true)}
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
             <nav className="flex items-center gap-1.5 text-sm">
               <span className="text-zinc-500">CMS</span>
@@ -707,10 +708,11 @@ export function CmsDashboard({
                               <Button
                                 variant="ghost"
                                 size="icon"
+                                aria-label={`Delete ${project.title}`}
                                 onClick={() => setDeleteConfirmId(project.id)}
-                                className="text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                                className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
                               </Button>
                             </div>
                           </td>
@@ -732,9 +734,10 @@ export function CmsDashboard({
                     type="button"
                     variant="outline"
                     size="icon"
+                    aria-label="Back to projects list"
                     onClick={() => setEditingProject(null)}
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <div>
                     <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
@@ -897,6 +900,7 @@ export function CmsDashboard({
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={`Remove challenge ${idx + 1}`}
                               onClick={() =>
                                 setEditingProject((prev) =>
                                   prev
@@ -908,7 +912,7 @@ export function CmsDashboard({
                                 )
                               }
                             >
-                              <X className="h-4 w-4 text-zinc-400" />
+                              <X className="h-4 w-4 text-zinc-500" aria-hidden="true" />
                             </Button>
                           </div>
                         ))}
@@ -1046,28 +1050,31 @@ export function CmsDashboard({
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={`Move slide ${idx + 1} up`}
                               disabled={idx === 0}
                               onClick={() => handleMoveGallerySlide(idx, -1)}
                             >
-                              <ChevronUp className="h-4 w-4" />
+                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={`Move slide ${idx + 1} down`}
                               disabled={idx === editingProject.gallery.length - 1}
                               onClick={() => handleMoveGallerySlide(idx, 1)}
                             >
-                              <ChevronDown className="h-4 w-4" />
+                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={`Delete slide ${idx + 1}`}
                               onClick={() => handleRemoveGallerySlide(idx)}
-                              className="text-zinc-400 hover:bg-red-50 hover:text-red-600"
+                              className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </Button>
                           </div>
                         </div>
@@ -1246,6 +1253,7 @@ export function CmsDashboard({
                               type="button"
                               variant="ghost"
                               size="icon"
+                              aria-label={`Remove swatch ${color.name}`}
                               onClick={() =>
                                 setEditingProject((prev) =>
                                   prev
@@ -1257,7 +1265,7 @@ export function CmsDashboard({
                                 )
                               }
                             >
-                              <X className="h-3.5 w-3.5 text-zinc-400" />
+                              <X className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
                             </Button>
                           </div>
                         ))}
