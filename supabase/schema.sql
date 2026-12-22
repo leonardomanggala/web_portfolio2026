@@ -1,5 +1,5 @@
 -- ============================================================================
--- Leonardo Portfolio & Dynamic CMS — Supabase Schema, RLS & Storage
+-- Leonardo Portfolio & Dynamic CMS — Supabase Schema, RLS & Storage (Idempotent)
 -- ============================================================================
 
 -- 1. Projects table
@@ -42,81 +42,66 @@ create table if not exists public.site_settings (
 alter table public.projects enable row level security;
 alter table public.site_settings enable row level security;
 
--- Public read access for portfolio visitors
+-- Projects RLS policies (idempotent)
+drop policy if exists "Public can view projects" on public.projects;
 create policy "Public can view projects"
-  on public.projects
-  for select
-  to anon, authenticated
-  using (true);
+  on public.projects for select to anon, authenticated using (true);
 
+drop policy if exists "Authenticated admin can insert projects" on public.projects;
 create policy "Authenticated admin can insert projects"
-  on public.projects
-  for insert
-  to authenticated
-  with check (true);
+  on public.projects for insert to authenticated with check (true);
 
+drop policy if exists "Authenticated admin can update projects" on public.projects;
 create policy "Authenticated admin can update projects"
-  on public.projects
-  for update
-  to authenticated
-  using (true)
-  with check (true);
+  on public.projects for update to authenticated using (true) with check (true);
 
+drop policy if exists "Authenticated admin can delete projects" on public.projects;
 create policy "Authenticated admin can delete projects"
-  on public.projects
-  for delete
-  to authenticated
-  using (true);
+  on public.projects for delete to authenticated using (true);
 
+-- Site Settings RLS policies (idempotent)
+drop policy if exists "Public can view site settings" on public.site_settings;
 create policy "Public can view site settings"
-  on public.site_settings
-  for select
-  to anon, authenticated
-  using (true);
+  on public.site_settings for select to anon, authenticated using (true);
 
+drop policy if exists "Authenticated admin can insert site settings" on public.site_settings;
 create policy "Authenticated admin can insert site settings"
-  on public.site_settings
-  for insert
-  to authenticated
-  with check (true);
+  on public.site_settings for insert to authenticated with check (true);
 
+drop policy if exists "Authenticated admin can update site settings" on public.site_settings;
 create policy "Authenticated admin can update site settings"
-  on public.site_settings
-  for update
-  to authenticated
-  using (true)
-  with check (true);
+  on public.site_settings for update to authenticated using (true) with check (true);
 
--- 4. Enable Realtime for live updates
-alter publication supabase_realtime add table public.projects;
-alter publication supabase_realtime add table public.site_settings;
+-- 4. Enable Realtime safely (ignore if already added)
+do $$
+begin
+  alter publication supabase_realtime add table public.projects;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.site_settings;
+exception when duplicate_object then null;
+end $$;
 
 -- 5. Storage bucket for portfolio images (1 GB free tier)
 insert into storage.buckets (id, name, public)
 values ('portfolio', 'portfolio', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Public can view portfolio images" on storage.objects;
 create policy "Public can view portfolio images"
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (bucket_id = 'portfolio');
+  on storage.objects for select to anon, authenticated using (bucket_id = 'portfolio');
 
+drop policy if exists "Authenticated admin can upload portfolio images" on storage.objects;
 create policy "Authenticated admin can upload portfolio images"
-  on storage.objects
-  for insert
-  to authenticated
-  with check (bucket_id = 'portfolio');
+  on storage.objects for insert to authenticated with check (bucket_id = 'portfolio');
 
+drop policy if exists "Authenticated admin can update portfolio images" on storage.objects;
 create policy "Authenticated admin can update portfolio images"
-  on storage.objects
-  for update
-  to authenticated
-  using (bucket_id = 'portfolio')
-  with check (bucket_id = 'portfolio');
+  on storage.objects for update to authenticated using (bucket_id = 'portfolio') with check (bucket_id = 'portfolio');
 
+drop policy if exists "Authenticated admin can delete portfolio images" on storage.objects;
 create policy "Authenticated admin can delete portfolio images"
-  on storage.objects
-  for delete
-  to authenticated
-  using (bucket_id = 'portfolio');
+  on storage.objects for delete to authenticated using (bucket_id = 'portfolio');
