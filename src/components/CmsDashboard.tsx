@@ -16,6 +16,7 @@ import {
   Menu,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   Settings,
   Trash2,
@@ -98,7 +99,8 @@ export function CmsDashboard({
       const matchesSearch =
         !cmsSearch.trim() ||
         p.title.toLowerCase().includes(cmsSearch.toLowerCase()) ||
-        p.categoryLabel.toLowerCase().includes(cmsSearch.toLowerCase());
+        p.categoryLabel.toLowerCase().includes(cmsSearch.toLowerCase()) ||
+        p.index.toLowerCase().includes(cmsSearch.toLowerCase());
       return matchesCat && matchesSearch;
     });
   }, [projects, cmsCategoryFilter, cmsSearch]);
@@ -107,6 +109,13 @@ export function CmsDashboard({
     () => projects.reduce((sum, p) => sum + (p.gallery?.length || 0), 0),
     [projects]
   );
+
+  const publishedCount = useMemo(
+    () => projects.filter((p) => p.published).length,
+    [projects]
+  );
+
+  const draftCount = projects.length - publishedCount;
 
   const handleLogout = async () => {
     if (auth) {
@@ -326,48 +335,61 @@ export function CmsDashboard({
       : cmsTab === 'settings'
         ? 'Site Settings'
         : editingProject
-          ? `Projects / ${editingProject.isNew ? 'New Project' : 'Edit Project'}`
+          ? `Projects / ${editingProject.isNew ? 'New Project' : editingProject.title || 'Edit Project'}`
           : 'Projects';
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col justify-between">
       <div>
         <div className="flex h-14 items-center gap-2.5 border-b border-zinc-200 px-4">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-xs font-bold text-zinc-50">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-xs font-semibold text-zinc-50">
             LM
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold text-zinc-950">Leonardo CMS</p>
-            <p className="text-[11px] text-zinc-500">Firebase Live</p>
+            <p className="text-[11px] text-zinc-500">Portfolio Admin</p>
           </div>
         </div>
 
-        <div className="space-y-1 p-3">
-          <p className="px-2 pb-1.5 text-[11px] font-medium text-zinc-500">Platform</p>
+        <nav aria-label="CMS sections" className="space-y-1 p-3">
+          <p className="px-2 pb-1.5 text-[11px] font-medium text-zinc-500">Workspace</p>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = cmsTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setCmsTab(item.id);
                   setEditingProject(null);
                   setMobileMenuOpen(false);
                   if (item.id === 'settings') setSettingsDraft(siteSettings);
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+                className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-zinc-200/70 text-zinc-950'
+                    ? 'bg-zinc-900 text-zinc-50'
                     : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {item.label}
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {item.label}
+                </span>
+                {item.id === 'projects' && (
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                      active ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-200/70 text-zinc-600'
+                    }`}
+                  >
+                    {projects.length}
+                  </span>
+                )}
               </button>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       <div className="border-t border-zinc-200 p-3">
@@ -384,28 +406,31 @@ export function CmsDashboard({
           variant="ghost"
           size="sm"
           onClick={handleLogout}
-          className="w-full justify-start text-zinc-600 hover:text-red-600"
+          className="w-full justify-start text-zinc-600 hover:bg-red-50 hover:text-red-600"
         >
-          <LogOut className="h-3.5 w-3.5" /> Sign Out
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Sign Out
         </Button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-zinc-50/40 text-zinc-950">
-      <aside className="hidden w-60 shrink-0 border-r border-zinc-200 bg-zinc-50/70 md:flex md:flex-col">
+    <div className="flex min-h-screen bg-zinc-50/50 text-zinc-950">
+      <aside className="hidden w-60 shrink-0 border-r border-zinc-200 bg-white md:flex md:flex-col">
         <SidebarContent />
       </aside>
 
       {mobileMenuOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile CMS navigation"
           className="fixed inset-0 z-50 flex bg-black/40 backdrop-blur-xs md:hidden"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="h-full w-64 border-r border-zinc-200 bg-zinc-50 shadow-xl"
+            className="h-full w-64 border-r border-zinc-200 bg-white shadow-xl"
           >
             <SidebarContent />
           </div>
@@ -413,8 +438,8 @@ export function CmsDashboard({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm md:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
@@ -424,21 +449,21 @@ export function CmsDashboard({
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <nav className="flex items-center gap-1.5 text-sm">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="text-zinc-500">CMS</span>
               <span className="text-zinc-300">/</span>
-              <span className="font-medium text-zinc-950">{breadcrumbLabel}</span>
+              <span className="truncate font-medium text-zinc-950">{breadcrumbLabel}</span>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => onNavigate('/')}>
               <span className="hidden sm:inline">View Live Portfolio</span>
               <span className="sm:hidden">Live</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
             <Button size="sm" onClick={handleCreateNewProject}>
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">New Project</span>
             </Button>
           </div>
@@ -447,11 +472,11 @@ export function CmsDashboard({
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
           {/* SEED BANNER WHEN FIRESTORE PROJECTS IS EMPTY */}
           {projects.length === 0 && (
-            <Card className="mb-6 flex flex-col items-start justify-between gap-4 border-blue-200 bg-blue-50/60 p-5 sm:flex-row sm:items-center">
+            <Card className="mb-6 flex flex-col items-start justify-between gap-4 border-blue-200 bg-blue-50/70 p-5 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-sm font-semibold text-zinc-950">
+                <h2 className="text-sm font-semibold text-zinc-950">
                   Firestore &quot;projects&quot; collection is empty
-                </h3>
+                </h2>
                 <p className="mt-1 text-xs text-zinc-600">
                   Seed the 8 initial portfolio case studies (MyLab, SIPLah, Absensia, Kraton,
                   DoveHero.ai, Orca Biotech, Anggun Deary, Decathlon) into Firestore.
@@ -460,11 +485,11 @@ export function CmsDashboard({
               <Button onClick={handleSeedProjects} disabled={isSeeding}>
                 {isSeeding ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Seeding...
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Seeding...
                   </>
                 ) : (
                   <>
-                    <Database className="h-4 w-4" /> Seed Initial Projects
+                    <Database className="h-4 w-4" aria-hidden="true" /> Seed Initial Projects
                   </>
                 )}
               </Button>
@@ -475,8 +500,8 @@ export function CmsDashboard({
           {cmsTab === 'overview' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-zinc-950">Overview</h2>
-                <p className="text-sm text-zinc-500">
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950">Overview</h1>
+                <p className="mt-1 text-sm text-zinc-500">
                   Summary of your portfolio projects, published status, and Storage assets.
                 </p>
               </div>
@@ -484,43 +509,43 @@ export function CmsDashboard({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-zinc-500">Total Projects</span>
-                    <FolderKanban className="h-4 w-4 text-zinc-400" />
+                    <span className="text-xs font-medium text-zinc-500">Total Projects</span>
+                    <FolderKanban className="h-4 w-4 text-zinc-500" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
+                  <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
                     {projects.length}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">Across UI/UX &amp; Brand</p>
+                  <p className="mt-1 text-xs text-zinc-500">UI/UX &amp; Brand case studies</p>
                 </Card>
 
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-zinc-500">Published</span>
-                    <Eye className="h-4 w-4 text-zinc-400" />
+                    <span className="text-xs font-medium text-zinc-500">Published</span>
+                    <Eye className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
-                    {projects.filter((p) => p.published).length}
+                  <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+                    {publishedCount}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">Live on public portfolio</p>
                 </Card>
 
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-zinc-500">Drafts</span>
-                    <FileText className="h-4 w-4 text-zinc-400" />
+                    <span className="text-xs font-medium text-zinc-500">Drafts</span>
+                    <FileText className="h-4 w-4 text-zinc-500" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
-                    {projects.filter((p) => !p.published).length}
+                  <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+                    {draftCount}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">Hidden from public view</p>
                 </Card>
 
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-zinc-500">Gallery Assets</span>
-                    <ImageIcon className="h-4 w-4 text-zinc-400" />
+                    <span className="text-xs font-medium text-zinc-500">Gallery Assets</span>
+                    <ImageIcon className="h-4 w-4 text-zinc-500" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
+                  <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
                     {totalGalleryVisuals}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">Slides &amp; Storage images</p>
@@ -531,52 +556,75 @@ export function CmsDashboard({
                 <Card className="p-6 lg:col-span-8">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-semibold text-zinc-950">Recent Projects</h3>
+                      <h2 className="text-base font-semibold text-zinc-950">Recent Projects</h2>
                       <p className="text-xs text-zinc-500">
-                        Click Edit to open the 2-column project editor.
+                        Select Edit to open the 2-column project editor.
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => setCmsTab('projects')}>
                       View All
                     </Button>
                   </div>
-                  <div className="divide-y divide-zinc-100">
-                    {projects.slice(0, 5).map((p) => (
-                      <div key={p.id} className="flex items-center justify-between py-3 text-sm">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className="h-8 w-8 shrink-0 rounded-md border border-black/10"
-                            style={{ backgroundColor: p.accentColor }}
-                          />
-                          <div>
-                            <p className="font-medium text-zinc-950">{p.title}</p>
-                            <p className="text-xs text-zinc-500 tabular-nums">
-                              {p.categoryLabel} • {p.gallery?.length || 0} slides
-                            </p>
+
+                  {projects.length === 0 ? (
+                    <div className="rounded-lg border border-dashed border-zinc-200 p-8 text-center">
+                      <p className="text-sm font-medium text-zinc-700">No projects yet</p>
+                      <p className="mt-1 text-xs text-zinc-500">
+                        Use &quot;Seed Initial Projects&quot; above or create a new project.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-zinc-100">
+                      {projects.slice(0, 5).map((p) => {
+                        const coverSlide = p.gallery?.[0];
+                        return (
+                          <div
+                            key={p.id}
+                            className="flex items-center justify-between gap-3 py-3 text-sm"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div className="h-9 w-14 shrink-0 overflow-hidden rounded border border-zinc-200">
+                                <SlideVisual
+                                  slide={coverSlide}
+                                  accentColor={p.accentColor}
+                                  compact
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate font-medium text-zinc-950">{p.title}</p>
+                                <p className="truncate text-xs text-zinc-500 tabular-nums">
+                                  #{p.index} • {p.categoryLabel} • {p.gallery?.length || 0} slides
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <Badge variant={p.published ? 'default' : 'secondary'}>
+                                {p.published ? 'Published' : 'Draft'}
+                              </Badge>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditProject(p)}
+                              >
+                                Edit
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={p.published ? 'default' : 'secondary'}>
-                            {p.published ? 'Published' : 'Draft'}
-                          </Badge>
-                          <Button variant="ghost" size="sm" onClick={() => handleEditProject(p)}>
-                            Edit
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </Card>
 
                 <Card className="flex flex-col justify-between p-6 lg:col-span-4">
                   <div>
-                    <h3 className="text-base font-semibold text-zinc-950">Quick Actions</h3>
+                    <h2 className="text-base font-semibold text-zinc-950">Quick Actions</h2>
                     <p className="mt-1 text-xs text-zinc-500">
                       Manage portfolio content synced in real time with Firestore.
                     </p>
                     <div className="mt-5 space-y-2.5">
                       <Button className="w-full justify-start" onClick={handleCreateNewProject}>
-                        <Plus className="h-4 w-4" /> Create New Project
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Create New Project
                       </Button>
                       <Button
                         variant="outline"
@@ -586,14 +634,15 @@ export function CmsDashboard({
                           setCmsTab('settings');
                         }}
                       >
-                        <Settings className="h-4 w-4" /> Update Hero &amp; Bio
+                        <Settings className="h-4 w-4" aria-hidden="true" /> Update Hero &amp; Bio
                       </Button>
                       <Button
                         variant="outline"
                         className="w-full justify-start"
                         onClick={() => onNavigate('/')}
                       >
-                        <ArrowUpRight className="h-4 w-4" /> Preview Live Portfolio
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> Preview Live
+                        Portfolio
                       </Button>
                     </div>
                   </div>
@@ -606,23 +655,31 @@ export function CmsDashboard({
           {cmsTab === 'projects' && !editingProject && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-zinc-950">Projects</h2>
-                <p className="text-sm text-zinc-500">
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950">Projects</h1>
+                <p className="mt-1 text-sm text-zinc-500">
                   Manage case studies, visibility status, and multi-image galleries.
                 </p>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative max-w-sm flex-1">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+                    aria-hidden="true"
+                  />
                   <Input
+                    aria-label="Filter projects by title, category, or number"
                     value={cmsSearch}
                     onChange={(e) => setCmsSearch(e.target.value)}
                     placeholder="Filter projects..."
                     className="pl-9"
                   />
                 </div>
-                <div className="inline-flex rounded-lg bg-zinc-100 p-1">
+                <div
+                  role="group"
+                  aria-label="Filter by category"
+                  className="inline-flex rounded-lg bg-zinc-100 p-1"
+                >
                   {[
                     { id: 'all' as const, label: 'All' },
                     { id: 'uiux' as const, label: 'UI/UX' },
@@ -630,8 +687,9 @@ export function CmsDashboard({
                   ].map((c) => (
                     <button
                       key={c.id}
+                      type="button"
                       onClick={() => setCmsCategoryFilter(c.id)}
-                      className={`rounded-md px-3 py-1 text-xs font-medium transition-all ${
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                         cmsCategoryFilter === c.id
                           ? 'bg-white text-zinc-950 shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
@@ -644,83 +702,116 @@ export function CmsDashboard({
               </div>
 
               <Card className="overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-500">
-                      <tr>
-                        <th className="h-10 px-4">Project</th>
-                        <th className="h-10 px-4">Category</th>
-                        <th className="h-10 px-4">Grid Span</th>
-                        <th className="h-10 px-4">Gallery</th>
-                        <th className="h-10 px-4">Status</th>
-                        <th className="h-10 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200">
-                      {filteredCmsProjects.map((project) => (
-                        <tr key={project.id} className="transition-colors hover:bg-zinc-50/60">
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-3">
-                              <span
-                                className="h-8 w-8 shrink-0 rounded-md border border-black/10"
-                                style={{ backgroundColor: project.accentColor }}
-                              />
-                              <div>
-                                <p className="font-medium text-zinc-950">{project.title}</p>
-                                <p className="text-xs text-zinc-500 tabular-nums">
-                                  #{project.index} • {project.role}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <Badge variant="outline">{project.categoryLabel}</Badge>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <Badge variant="secondary" className="font-mono uppercase">
-                              {project.gridSpan}
-                            </Badge>
-                          </td>
-                          <td className="px-4 py-3.5 text-xs text-zinc-600 tabular-nums">
-                            {project.gallery?.length || 0} slides
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <Switch
-                                checked={project.published}
-                                onCheckedChange={() => handleTogglePublish(project)}
-                                aria-label={`Toggle ${project.title} published status`}
-                              />
-                              <span className="text-xs text-zinc-600">
-                                {project.published ? 'Published' : 'Draft'}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5 text-right">
-                            <div className="inline-flex items-center gap-1.5">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleEditProject(project)}
-                              >
-                                <Pencil className="h-3.5 w-3.5" /> Edit
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Delete ${project.title}`}
-                                onClick={() => setDeleteConfirmId(project.id)}
-                                className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
-                              >
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            </div>
-                          </td>
+                {filteredCmsProjects.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <p className="text-sm font-medium text-zinc-900">
+                      No matching projects found
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      Try clearing your search or category filter.
+                    </p>
+                    {(cmsSearch || cmsCategoryFilter !== 'all') && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-4"
+                        onClick={() => {
+                          setCmsSearch('');
+                          setCmsCategoryFilter('all');
+                        }}
+                      >
+                        Clear Filters
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-500">
+                        <tr>
+                          <th className="h-10 px-4">Project</th>
+                          <th className="h-10 px-4">Category</th>
+                          <th className="h-10 px-4">Grid Span</th>
+                          <th className="h-10 px-4">Gallery</th>
+                          <th className="h-10 px-4">Status</th>
+                          <th className="h-10 px-4 text-right">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {filteredCmsProjects.map((project) => {
+                          const coverSlide = project.gallery?.[0];
+                          return (
+                            <tr
+                              key={project.id}
+                              className="transition-colors hover:bg-zinc-50/70"
+                            >
+                              <td className="px-4 py-3.5">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-9 w-14 shrink-0 overflow-hidden rounded border border-zinc-200">
+                                    <SlideVisual
+                                      slide={coverSlide}
+                                      accentColor={project.accentColor}
+                                      compact
+                                    />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="font-medium text-zinc-950">{project.title}</p>
+                                    <p className="text-xs text-zinc-500 tabular-nums">
+                                      #{project.index} • {project.role}
+                                    </p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <Badge variant="outline">{project.categoryLabel}</Badge>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <Badge variant="secondary" className="font-mono uppercase">
+                                  {project.gridSpan}
+                                </Badge>
+                              </td>
+                              <td className="px-4 py-3.5 text-xs text-zinc-600 tabular-nums">
+                                {project.gallery?.length || 0} slides
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <div className="flex items-center gap-2">
+                                  <Switch
+                                    checked={project.published}
+                                    onCheckedChange={() => handleTogglePublish(project)}
+                                    aria-label={`Toggle ${project.title} published status`}
+                                  />
+                                  <span className="text-xs text-zinc-600">
+                                    {project.published ? 'Published' : 'Draft'}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-4 py-3.5 text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleEditProject(project)}
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Delete ${project.title}`}
+                                    onClick={() => setDeleteConfirmId(project.id)}
+                                    className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
+                                  >
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </Card>
             </div>
           )}
@@ -740,9 +831,14 @@ export function CmsDashboard({
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <div>
-                    <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
-                      {editingProject.isNew ? 'Create Project' : editingProject.title}
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-xl font-semibold tracking-tight text-zinc-950">
+                        {editingProject.isNew ? 'Create Project' : editingProject.title}
+                      </h1>
+                      <Badge variant={editingProject.published ? 'default' : 'secondary'}>
+                        {editingProject.published ? 'Published' : 'Draft'}
+                      </Badge>
+                    </div>
                     <p className="text-xs text-zinc-500">
                       Edit case study content, layout span, and Firebase Storage gallery.
                     </p>
@@ -759,7 +855,7 @@ export function CmsDashboard({
                   <Button type="submit" disabled={isSavingProject}>
                     {isSavingProject ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Saving...
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Saving...
                       </>
                     ) : (
                       'Save Changes'
@@ -772,15 +868,16 @@ export function CmsDashboard({
                 {/* LEFT COLUMN (8 COLS) */}
                 <div className="space-y-6 lg:col-span-8">
                   <Card className="p-6">
-                    <h3 className="text-base font-semibold text-zinc-950">General Information</h3>
+                    <h2 className="text-base font-semibold text-zinc-950">General Information</h2>
                     <p className="mt-0.5 text-xs text-zinc-500">
                       Core details shown on the portfolio card and case study header.
                     </p>
                     <div className="mt-5 space-y-4">
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
                         <div className="space-y-1.5 sm:col-span-2">
-                          <Label>No.</Label>
+                          <Label htmlFor="proj-index">No.</Label>
                           <Input
+                            id="proj-index"
                             value={editingProject.index}
                             onChange={(e) =>
                               setEditingProject({ ...editingProject, index: e.target.value })
@@ -788,8 +885,9 @@ export function CmsDashboard({
                           />
                         </div>
                         <div className="space-y-1.5 sm:col-span-10">
-                          <Label>Project Title *</Label>
+                          <Label htmlFor="proj-title">Project Title *</Label>
                           <Input
+                            id="proj-title"
                             required
                             value={editingProject.title}
                             onChange={(e) =>
@@ -802,8 +900,9 @@ export function CmsDashboard({
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label>Role</Label>
+                          <Label htmlFor="proj-role">Role</Label>
                           <Input
+                            id="proj-role"
                             value={editingProject.role}
                             onChange={(e) =>
                               setEditingProject({ ...editingProject, role: e.target.value })
@@ -811,8 +910,9 @@ export function CmsDashboard({
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label>Timeline</Label>
+                          <Label htmlFor="proj-timeline">Timeline</Label>
                           <Input
+                            id="proj-timeline"
                             value={editingProject.timeline}
                             onChange={(e) =>
                               setEditingProject({ ...editingProject, timeline: e.target.value })
@@ -822,8 +922,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Short Card Subtitle</Label>
+                        <Label htmlFor="proj-subtitle">Short Card Subtitle</Label>
                         <Input
+                          id="proj-subtitle"
                           value={editingProject.subtitle}
                           onChange={(e) =>
                             setEditingProject({ ...editingProject, subtitle: e.target.value })
@@ -832,8 +933,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Case Study Summary</Label>
+                        <Label htmlFor="proj-overview">Case Study Summary</Label>
                         <Textarea
+                          id="proj-overview"
                           rows={3}
                           value={editingProject.overview}
                           onChange={(e) =>
@@ -843,8 +945,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Tags (comma-separated)</Label>
+                        <Label htmlFor="proj-tags">Tags (comma-separated)</Label>
                         <Input
+                          id="proj-tags"
                           value={editingProject.tagsText}
                           onChange={(e) =>
                             setEditingProject({ ...editingProject, tagsText: e.target.value })
@@ -855,7 +958,7 @@ export function CmsDashboard({
                   </Card>
 
                   <Card className="p-6">
-                    <h3 className="text-base font-semibold text-zinc-950">Case Study Content</h3>
+                    <h2 className="text-base font-semibold text-zinc-950">Case Study Content</h2>
                     <p className="mt-0.5 text-xs text-zinc-500">
                       Key challenges and proposed workflow steps.
                     </p>
@@ -875,12 +978,13 @@ export function CmsDashboard({
                               )
                             }
                           >
-                            <Plus className="h-3.5 w-3.5" /> Add
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
                           </Button>
                         </div>
                         {editingProject.challenges.map((ch, idx) => (
                           <div key={idx} className="flex items-center gap-2">
                             <Input
+                              aria-label={`Challenge ${idx + 1}`}
                               value={ch}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -926,6 +1030,7 @@ export function CmsDashboard({
                           {editingProject.workflow.map((wf, idx) => (
                             <Input
                               key={idx}
+                              aria-label={`Workflow step ${idx + 1}`}
                               value={wf}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -951,20 +1056,29 @@ export function CmsDashboard({
                   <Card className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-semibold text-zinc-950">
+                        <h2 className="text-base font-semibold text-zinc-950">
                           Multi-Image Gallery ({editingProject.gallery.length})
-                        </h3>
+                        </h2>
                         <p className="mt-0.5 text-xs text-zinc-500">
                           Upload images directly to Firebase Storage, edit captions, or reorder.
                         </p>
                       </div>
                     </div>
 
-                    <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 p-6 text-center transition-colors hover:bg-zinc-100/60">
+                    <label
+                      className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50/50 p-6 text-center transition-colors ${
+                        isUploadingImages
+                          ? 'cursor-not-allowed opacity-60'
+                          : 'cursor-pointer hover:bg-zinc-100/60'
+                      }`}
+                    >
                       {isUploadingImages ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-zinc-600" />
+                        <Loader2
+                          className="h-5 w-5 animate-spin text-zinc-600"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Upload className="h-5 w-5 text-zinc-500" />
+                        <Upload className="h-5 w-5 text-zinc-500" aria-hidden="true" />
                       )}
                       <span className="mt-2 text-sm font-medium text-zinc-900">
                         {isUploadingImages
@@ -984,111 +1098,125 @@ export function CmsDashboard({
                       />
                     </label>
 
-                    <div className="mt-4 space-y-2.5">
-                      {editingProject.gallery.map((slide, idx) => (
-                        <div
-                          key={slide.id}
-                          className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-3 sm:flex-row sm:items-center"
-                        >
-                          <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md border border-zinc-200">
-                            <SlideVisual
-                              slide={slide}
-                              accentColor={editingProject.accentColor}
-                              compact
-                            />
-                          </div>
+                    {editingProject.gallery.length === 0 ? (
+                      <p className="mt-4 text-center text-xs text-zinc-500">
+                        No gallery images yet. Upload images above to populate the case study
+                        lightbox.
+                      </p>
+                    ) : (
+                      <div className="mt-4 space-y-2.5">
+                        {editingProject.gallery.map((slide, idx) => (
+                          <div
+                            key={slide.id}
+                            className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-3 sm:flex-row sm:items-center"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-5 font-mono text-[11px] text-zinc-500 tabular-nums">
+                                #{idx + 1}
+                              </span>
+                              <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md border border-zinc-200">
+                                <SlideVisual
+                                  slide={slide}
+                                  accentColor={editingProject.accentColor}
+                                  compact
+                                />
+                              </div>
+                            </div>
 
-                          <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-12">
-                            <div className="sm:col-span-4">
-                              <select
-                                value={slide.type}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setEditingProject((prev) =>
-                                    prev
-                                      ? {
-                                          ...prev,
-                                          gallery: prev.gallery.map((g, i) =>
-                                            i === idx ? { ...g, type: val } : g
-                                          ),
-                                        }
-                                      : null
-                                  );
-                                }}
-                                className="h-9 w-full rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950"
+                            <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-12">
+                              <div className="sm:col-span-4">
+                                <select
+                                  aria-label={`Slide ${idx + 1} type`}
+                                  value={slide.type}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditingProject((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            gallery: prev.gallery.map((g, i) =>
+                                              i === idx ? { ...g, type: val } : g
+                                            ),
+                                          }
+                                        : null
+                                    );
+                                  }}
+                                  className="h-9 w-full rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-900 shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950"
+                                >
+                                  {GALLERY_TYPES.map((t) => (
+                                    <option key={t} value={t}>
+                                      {t}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="sm:col-span-8">
+                                <Input
+                                  aria-label={`Slide ${idx + 1} caption`}
+                                  value={slide.caption}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditingProject((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            gallery: prev.gallery.map((g, i) =>
+                                              i === idx ? { ...g, caption: val } : g
+                                            ),
+                                          }
+                                        : null
+                                    );
+                                  }}
+                                  placeholder="Image caption..."
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Move slide ${idx + 1} up`}
+                                disabled={idx === 0}
+                                onClick={() => handleMoveGallerySlide(idx, -1)}
                               >
-                                {GALLERY_TYPES.map((t) => (
-                                  <option key={t} value={t}>
-                                    {t}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div className="sm:col-span-8">
-                              <Input
-                                value={slide.caption}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setEditingProject((prev) =>
-                                    prev
-                                      ? {
-                                          ...prev,
-                                          gallery: prev.gallery.map((g, i) =>
-                                            i === idx ? { ...g, caption: val } : g
-                                          ),
-                                        }
-                                      : null
-                                  );
-                                }}
-                                placeholder="Image caption..."
-                              />
+                                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Move slide ${idx + 1} down`}
+                                disabled={idx === editingProject.gallery.length - 1}
+                                onClick={() => handleMoveGallerySlide(idx, 1)}
+                              >
+                                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Delete slide ${idx + 1}`}
+                                onClick={() => handleRemoveGallerySlide(idx)}
+                                className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </Button>
                             </div>
                           </div>
-
-                          <div className="flex items-center gap-1">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Move slide ${idx + 1} up`}
-                              disabled={idx === 0}
-                              onClick={() => handleMoveGallerySlide(idx, -1)}
-                            >
-                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Move slide ${idx + 1} down`}
-                              disabled={idx === editingProject.gallery.length - 1}
-                              onClick={() => handleMoveGallerySlide(idx, 1)}
-                            >
-                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Delete slide ${idx + 1}`}
-                              onClick={() => handleRemoveGallerySlide(idx)}
-                              className="text-zinc-500 hover:bg-red-50 hover:text-red-600"
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </Card>
                 </div>
 
-                {/* RIGHT COLUMN (4 COLS) */}
-                <div className="space-y-6 lg:col-span-4">
+                {/* RIGHT COLUMN (4 COLS) — STICKY ON DESKTOP */}
+                <div className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
                   <Card className="p-6">
-                    <h3 className="text-base font-semibold text-zinc-950">
+                    <h2 className="text-base font-semibold text-zinc-950">
                       Visibility &amp; Layout
-                    </h3>
+                    </h2>
                     <div className="mt-5 space-y-4">
                       <div className="flex items-center justify-between rounded-lg border border-zinc-200 p-3">
                         <div>
@@ -1105,8 +1233,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Category</Label>
+                        <Label htmlFor="proj-category">Category</Label>
                         <select
+                          id="proj-category"
                           value={editingProject.category}
                           onChange={(e) =>
                             setEditingProject({
@@ -1122,8 +1251,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Category Label</Label>
+                        <Label htmlFor="proj-category-label">Category Label</Label>
                         <Input
+                          id="proj-category-label"
                           value={editingProject.categoryLabel}
                           onChange={(e) =>
                             setEditingProject({
@@ -1135,8 +1265,9 @@ export function CmsDashboard({
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label>Grid Span</Label>
+                        <Label htmlFor="proj-grid-span">Grid Span</Label>
                         <select
+                          id="proj-grid-span"
                           value={editingProject.gridSpan}
                           onChange={(e) =>
                             setEditingProject({
@@ -1157,7 +1288,7 @@ export function CmsDashboard({
 
                   <Card className="p-6">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-base font-semibold text-zinc-950">Color System</h3>
+                      <h2 className="text-base font-semibold text-zinc-950">Color System</h2>
                       <Button
                         type="button"
                         variant="ghost"
@@ -1176,16 +1307,17 @@ export function CmsDashboard({
                           )
                         }
                       >
-                        <Plus className="h-3.5 w-3.5" /> Add
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
                       </Button>
                     </div>
 
                     <div className="mt-4 space-y-4">
                       <div className="space-y-1.5">
-                        <Label>Card Accent Color</Label>
+                        <Label htmlFor="proj-accent-hex">Card Accent Color</Label>
                         <div className="flex items-center gap-2">
                           <input
                             type="color"
+                            aria-label="Pick card accent color"
                             value={editingProject.accentColor}
                             onChange={(e) =>
                               setEditingProject({
@@ -1196,6 +1328,7 @@ export function CmsDashboard({
                             className="h-9 w-11 cursor-pointer rounded-md border border-zinc-200 p-0.5"
                           />
                           <Input
+                            id="proj-accent-hex"
                             value={editingProject.accentColor}
                             onChange={(e) =>
                               setEditingProject({
@@ -1216,6 +1349,7 @@ export function CmsDashboard({
                           <div key={idx} className="flex items-center gap-1.5">
                             <input
                               type="color"
+                              aria-label={`Pick color for ${color.name || `swatch ${idx + 1}`}`}
                               value={color.hex}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -1233,6 +1367,7 @@ export function CmsDashboard({
                               className="h-8 w-8 shrink-0 cursor-pointer rounded border border-zinc-200 p-0.5"
                             />
                             <Input
+                              aria-label={`Swatch ${idx + 1} name`}
                               value={color.name}
                               onChange={(e) => {
                                 const val = e.target.value;
@@ -1281,10 +1416,10 @@ export function CmsDashboard({
           {cmsTab === 'settings' && (
             <div className="max-w-2xl space-y-6">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-zinc-950">
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950">
                   Site Settings
-                </h2>
-                <p className="text-sm text-zinc-500">
+                </h1>
+                <p className="mt-1 text-sm text-zinc-500">
                   Update your public portfolio hero text, availability badge, and contact email.
                 </p>
               </div>
@@ -1292,8 +1427,9 @@ export function CmsDashboard({
               <Card className="p-6">
                 <form onSubmit={handleSaveSettings} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label>Availability Badge</Label>
+                    <Label htmlFor="settings-badge">Availability Badge</Label>
                     <Input
+                      id="settings-badge"
                       value={settingsDraft.availabilityBadge}
                       onChange={(e) =>
                         setSettingsDraft({
@@ -1305,8 +1441,9 @@ export function CmsDashboard({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Hero Headline</Label>
+                    <Label htmlFor="settings-headline">Hero Headline</Label>
                     <Input
+                      id="settings-headline"
                       value={settingsDraft.heroHeadline}
                       onChange={(e) =>
                         setSettingsDraft({ ...settingsDraft, heroHeadline: e.target.value })
@@ -1315,8 +1452,9 @@ export function CmsDashboard({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Hero Subtitle</Label>
+                    <Label htmlFor="settings-subtitle">Hero Subtitle</Label>
                     <Textarea
+                      id="settings-subtitle"
                       rows={3}
                       value={settingsDraft.heroSubtitle}
                       onChange={(e) =>
@@ -1327,8 +1465,9 @@ export function CmsDashboard({
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Contact Email</Label>
+                      <Label htmlFor="settings-email">Contact Email</Label>
                       <Input
+                        id="settings-email"
                         type="email"
                         value={settingsDraft.contactEmail}
                         onChange={(e) =>
@@ -1337,8 +1476,9 @@ export function CmsDashboard({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Experience Years Stat</Label>
+                      <Label htmlFor="settings-exp">Experience Years Stat</Label>
                       <Input
+                        id="settings-exp"
                         value={settingsDraft.experienceYears}
                         onChange={(e) =>
                           setSettingsDraft({
@@ -1350,11 +1490,22 @@ export function CmsDashboard({
                     </div>
                   </div>
 
-                  <div className="flex justify-end pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSettingsDraft(siteSettings);
+                        toast.info('Reverted unsaved settings');
+                      }}
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset Changes
+                    </Button>
                     <Button type="submit" disabled={isSavingSettings}>
                       {isSavingSettings ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" /> Saving...
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Saving...
                         </>
                       ) : (
                         'Save Settings'
