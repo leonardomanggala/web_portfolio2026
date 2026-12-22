@@ -7,8 +7,6 @@ import {
   updateDoc,
   deleteDoc,
   onSnapshot,
-  query,
-  orderBy,
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -27,11 +25,21 @@ function ensureDb() {
   return db;
 }
 
+function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
+  return JSON.parse(JSON.stringify(obj)) as T;
+}
+
+function sortProjectsByIndex(items: Project[]): Project[] {
+  return [...items].sort((a, b) =>
+    String(a.index || '').localeCompare(String(b.index || ''), undefined, { numeric: true })
+  );
+}
+
 export async function getProjects(): Promise<Project[]> {
   const firestore = ensureDb();
-  const q = query(collection(firestore, PROJECTS_COLLECTION), orderBy('index', 'asc'));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ ...(d.data() as Project), id: d.id }));
+  const snapshot = await getDocs(collection(firestore, PROJECTS_COLLECTION));
+  const items = snapshot.docs.map((d) => ({ ...(d.data() as Project), id: d.id }));
+  return sortProjectsByIndex(items);
 }
 
 export function subscribeProjects(
@@ -42,12 +50,11 @@ export function subscribeProjects(
     onData(SEED_PROJECTS);
     return () => {};
   }
-  const q = query(collection(db, PROJECTS_COLLECTION), orderBy('index', 'asc'));
   return onSnapshot(
-    q,
+    collection(db, PROJECTS_COLLECTION),
     (snapshot) => {
       const items = snapshot.docs.map((d) => ({ ...(d.data() as Project), id: d.id }));
-      onData(items);
+      onData(sortProjectsByIndex(items));
     },
     (error) => {
       if (onError) onError(error);
@@ -58,19 +65,25 @@ export function subscribeProjects(
 export async function createProject(project: Project): Promise<void> {
   const firestore = ensureDb();
   const docRef = doc(firestore, PROJECTS_COLLECTION, project.id);
-  await setDoc(docRef, {
-    ...project,
-    updatedAt: Date.now(),
-  });
+  await setDoc(
+    docRef,
+    stripUndefined({
+      ...project,
+      updatedAt: Date.now(),
+    })
+  );
 }
 
 export async function updateProject(id: string, data: Partial<Project>): Promise<void> {
   const firestore = ensureDb();
   const docRef = doc(firestore, PROJECTS_COLLECTION, id);
-  await updateDoc(docRef, {
-    ...data,
-    updatedAt: Date.now(),
-  });
+  await updateDoc(
+    docRef,
+    stripUndefined({
+      ...data,
+      updatedAt: Date.now(),
+    })
+  );
 }
 
 export async function deleteProject(id: string): Promise<void> {
@@ -87,10 +100,13 @@ export async function seedInitialProjects(projects: Project[] = SEED_PROJECTS): 
   const batch = writeBatch(firestore);
   projects.forEach((project) => {
     const docRef = doc(firestore, PROJECTS_COLLECTION, project.id);
-    batch.set(docRef, {
-      ...project,
-      updatedAt: Date.now(),
-    });
+    batch.set(
+      docRef,
+      stripUndefined({
+        ...project,
+        updatedAt: Date.now(),
+      })
+    );
   });
   await batch.commit();
 }
@@ -132,10 +148,10 @@ export async function updateSiteSettings(settings: SiteSettings): Promise<void> 
   const docRef = doc(firestore, SETTINGS_COLLECTION, SETTINGS_DOC_ID);
   await setDoc(
     docRef,
-    {
+    stripUndefined({
       ...settings,
       updatedAt: Date.now(),
-    },
+    }),
     { merge: true }
   );
 }

@@ -235,6 +235,8 @@ export function CmsDashboard({
 
       if (isNew) {
         await createProject(payload);
+        setCmsSearch('');
+        setCmsCategoryFilter('all');
         toast.success(`Created "${payload.title}" in Firestore`);
       } else {
         await updateProject(payload.id, payload);

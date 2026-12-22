@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
 import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { subscribeProjects, subscribeSiteSettings } from '@/lib/projectsService';
 import { DEFAULT_SITE_SETTINGS, SEED_PROJECTS } from '@/data/seedProjects';
@@ -58,12 +58,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubProjects = subscribeProjects((items) => {
-      setProjects(items);
-    });
-    const unsubSettings = subscribeSiteSettings((settings) => {
-      setSiteSettings(settings);
-    });
+    const unsubProjects = subscribeProjects(
+      (items) => {
+        setProjects(items);
+      },
+      (error) => {
+        toast.error(`Firestore projects error: ${error.message}`);
+      }
+    );
+    const unsubSettings = subscribeSiteSettings(
+      (settings) => {
+        setSiteSettings(settings);
+      },
+      (error) => {
+        toast.error(`Firestore settings error: ${error.message}`);
+      }
+    );
     return () => {
       unsubProjects();
       unsubSettings();
