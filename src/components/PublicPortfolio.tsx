@@ -228,14 +228,23 @@ export function PublicPortfolio({
               onClick={() => scrollToSection('selected-work')}
               className="inline-flex items-center gap-1.5 rounded-md bg-[#0338C0] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#022991]"
             >
-              Explore Selected Work <ArrowUpRight className="h-4 w-4" />
+              Explore Selected Work <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               onClick={() => setResumeOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-5 py-2.5 text-sm font-medium text-[#09090B] shadow-2xs transition-colors hover:bg-neutral-100"
             >
-              <Download className="h-4 w-4 text-neutral-500" /> View Resume Summary
+              <FileText className="h-4 w-4 text-neutral-500" aria-hidden="true" /> View Resume
+              Summary
             </button>
+            <a
+              href="/Leonardo-Manggala-Wardhana-Resume.pdf"
+              download="Leonardo-Manggala-Wardhana-Resume.pdf"
+              onClick={() => toast.success('Downloading Resume PDF...')}
+              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-[#09090B] shadow-2xs transition-colors hover:border-neutral-400 hover:bg-neutral-100"
+            >
+              <Download className="h-4 w-4 text-[#0338C0]" aria-hidden="true" /> Download PDF
+            </a>
           </div>
 
           <div className="mt-14 grid grid-cols-1 gap-6 border-t border-neutral-200 py-8 sm:grid-cols-3 md:py-10">
@@ -908,27 +917,49 @@ export function PublicPortfolio({
             </div>
 
             <div className="flex items-start gap-2.5 rounded-lg border border-neutral-200 p-3">
-              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[#0338C0]" />
+              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[#0338C0]" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-[#09090B]">Universitas Atma Jaya Yogyakarta</p>
-                <p className="text-neutral-600">Bachelor of Economics in Economic Management</p>
+                <p className="text-neutral-600">
+                  Bachelor of Economics in Economic Management • GPA 3.01/4.00
+                </p>
               </div>
             </div>
 
-            <div className="flex gap-2.5 pt-2">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+              <p className="font-semibold uppercase tracking-wider text-neutral-500">
+                Contact &amp; Languages
+              </p>
+              <p className="mt-1 text-neutral-700">
+                +62 856 9493 8600 • {siteSettings.contactEmail}
+              </p>
+              <p className="mt-0.5 text-neutral-600">
+                Indonesian (Native) • English (TOEFL Score: 530)
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <a
+                href="/Leonardo-Manggala-Wardhana-Resume.pdf"
+                download="Leonardo-Manggala-Wardhana-Resume.pdf"
+                onClick={() => toast.success('Downloading Resume PDF...')}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[#0338C0] px-4 py-2 font-medium text-white hover:bg-[#022991]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download PDF
+              </a>
               <button
                 onClick={() =>
                   copyToClipboard(siteSettings.contactEmail, 'Email copied to clipboard!')
                 }
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[#09090B] px-4 py-2 font-medium text-white hover:bg-neutral-800"
               >
-                <Copy className="h-3.5 w-3.5" /> Copy Email
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy Email
               </button>
               <button
                 onClick={() => window.print()}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-4 py-2 font-medium text-[#09090B] hover:bg-neutral-100"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-4 py-2 font-medium text-[#09090B] hover:bg-neutral-100"
               >
-                <Printer className="h-3.5 w-3.5" /> Print Resume
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print
               </button>
             </div>
           </div>
