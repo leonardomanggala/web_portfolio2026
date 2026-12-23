@@ -108,7 +108,7 @@
 @keyframes hero-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
@@ -117,15 +117,15 @@
 }
 
 .animate-hero-enter {
-  animation: hero-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-enter 750ms cubic-bezier(0.19, 1, 0.22, 1) both;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card-hover-lift {
-    transition: transform 240ms cubic-bezier(0.19, 1, 0.22, 1), border-color 200ms ease;
+    transition: transform 400ms cubic-bezier(0.19, 1, 0.22, 1), border-color 350ms ease, background-color 350ms ease;
   }
   .card-hover-lift:hover {
-    transform: translate3d(0, -2px, 0);
+    transform: translate3d(0, -3px, 0);
   }
 }
 

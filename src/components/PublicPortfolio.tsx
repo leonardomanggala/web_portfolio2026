@@ -335,21 +335,21 @@ export function PublicPortfolio({
 
           <h1
             className="animate-hero-enter max-w-4xl text-[2rem] leading-[1.12] font-semibold tracking-tight text-[#09090B] sm:text-5xl md:text-6xl md:leading-[1.08]"
-            style={{ animationDelay: '45ms' }}
+            style={{ animationDelay: '110ms' }}
           >
             {siteSettings.heroHeadline}
           </h1>
 
           <p
             className="animate-hero-enter mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-600 sm:mt-6 sm:text-base md:text-lg"
-            style={{ animationDelay: '90ms' }}
+            style={{ animationDelay: '220ms' }}
           >
             {siteSettings.heroSubtitle}
           </p>
 
           <div
             className="animate-hero-enter mt-7 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
-            style={{ animationDelay: '135ms' }}
+            style={{ animationDelay: '330ms' }}
           >
             <button
               onClick={() => scrollToSection('selected-work')}
@@ -376,7 +376,7 @@ export function PublicPortfolio({
 
           <div
             className="animate-hero-enter mt-10 grid grid-cols-1 gap-5 border-t border-neutral-200 py-7 sm:mt-14 sm:grid-cols-3 sm:gap-6 sm:py-8 md:py-10"
-            style={{ animationDelay: '180ms' }}
+            style={{ animationDelay: '440ms' }}
           >
             <div>
               <p className="text-2xl font-semibold tracking-tight tabular-nums">
@@ -506,7 +506,7 @@ export function PublicPortfolio({
                             : 'h-56 border-b sm:h-60'
                       }`}
                     >
-                      <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
+                      <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-700 group-hover:scale-[1.03]">
                         <SlideVisual slide={coverSlide} accentColor={project.accentColor} />
                       </div>
                       <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md border border-white/60 bg-white/75 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 backdrop-blur-md tabular-nums">
@@ -777,7 +777,7 @@ export function PublicPortfolio({
                             idx === 0 ? 'h-56 sm:h-64' : 'h-44'
                           }`}
                         >
-                          <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
+                          <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-700 group-hover:scale-[1.03]">
                             <SlideVisual slide={slide} accentColor={selectedProject.accentColor} />
                           </div>
                           <span className="absolute left-3 top-3 rounded bg-white/90 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 shadow-2xs backdrop-blur-sm">
