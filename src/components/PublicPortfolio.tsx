@@ -46,6 +46,42 @@ interface PublicPortfolioProps {
   onNavigate: (path: '/' | '/login' | '/admin') => void;
 }
 
+const DRIVE_FOLDER_URL =
+  'https://drive.google.com/drive/folders/1A768wZAJwy9RtTSg6CG_IEtv9paO22o6';
+
+const DRIVE_DOCUMENTS = [
+  {
+    id: '17HFI3K7Po8iCVqnS7ouRXxaZCl8JunW2',
+    name: 'RESUME_Leonardo Manggala Wardhana_2026.pdf',
+    category: 'Resume / CV',
+    size: '3.0 MB',
+  },
+  {
+    id: '1WZ8En3-kYSv_ndvoBQ4JmJp-lDtrGtH5',
+    name: 'Portfolio_UIX Design_Leonardo Manggala.pdf',
+    category: 'UI/UX Portfolio',
+    size: '8.7 MB',
+  },
+  {
+    id: '139YAnlTcd7oX6NSPHMu_F5MchKDQYJN2',
+    name: 'Portfolio_Design_Leonardo Manggala.pdf',
+    category: 'Brand & Graphic',
+    size: '9.1 MB',
+  },
+  {
+    id: '1R7EeIC298WiVbintz1j1ju0Gidn4UFBm',
+    name: 'Case UX MY Lab Neurabot.pdf',
+    category: 'UX Case Study',
+    size: '7.1 MB',
+  },
+  {
+    id: '13ukjxGCn-mUMGnv2UoEssIum8hXCNAtA',
+    name: 'Brand Identity Design-Neurabot.pdf',
+    category: 'Brand Guidelines',
+    size: '3.4 MB',
+  },
+];
+
 export function PublicPortfolio({
   projects,
   siteSettings,
@@ -59,6 +95,7 @@ export function PublicPortfolio({
     slideIndex: number;
   } | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [activePersonaId, setActivePersonaId] = useState('selviyanti');
   const [emailCopied, setEmailCopied] = useState(false);
 
@@ -237,14 +274,13 @@ export function PublicPortfolio({
               <FileText className="h-4 w-4 text-neutral-500" aria-hidden="true" /> View Resume
               Summary
             </button>
-            <a
-              href="/Leonardo-Manggala-Wardhana-Resume.pdf"
-              download="Leonardo-Manggala-Wardhana-Resume.pdf"
-              onClick={() => toast.success('Downloading Resume PDF...')}
+            <button
+              type="button"
+              onClick={() => setDownloadDialogOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-[#09090B] shadow-2xs transition-colors hover:border-neutral-400 hover:bg-neutral-100"
             >
               <Download className="h-4 w-4 text-[#0338C0]" aria-hidden="true" /> Download PDF
-            </a>
+            </button>
           </div>
 
           <div className="mt-14 grid grid-cols-1 gap-6 border-t border-neutral-200 py-8 sm:grid-cols-3 md:py-10">
@@ -939,14 +975,16 @@ export function PublicPortfolio({
             </div>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
-              <a
-                href="/Leonardo-Manggala-Wardhana-Resume.pdf"
-                download="Leonardo-Manggala-Wardhana-Resume.pdf"
-                onClick={() => toast.success('Downloading Resume PDF...')}
+              <button
+                type="button"
+                onClick={() => {
+                  setResumeOpen(false);
+                  setDownloadDialogOpen(true);
+                }}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[#0338C0] px-4 py-2 font-medium text-white hover:bg-[#022991]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download PDF
-              </a>
+              </button>
               <button
                 onClick={() =>
                   copyToClipboard(siteSettings.contactEmail, 'Email copied to clipboard!')
@@ -962,6 +1000,75 @@ export function PublicPortfolio({
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print
               </button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* GOOGLE DRIVE PDF DOCUMENT PICKER DIALOG */}
+      <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto border-neutral-200 bg-white sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold text-[#09090B]">
+              Download Portfolio &amp; Resume PDF
+            </DialogTitle>
+            <DialogDescription className="text-xs text-neutral-500">
+              Select a document from Google Drive (Portfolio Leonardo Manggala_2026).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2.5 pt-2">
+            {DRIVE_DOCUMENTS.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex flex-col justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50/60 p-3.5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#0338C0]">
+                      {doc.category}
+                    </span>
+                    <span className="font-mono text-[10px] text-neutral-500 tabular-nums">
+                      {doc.size}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 truncate text-xs font-semibold text-[#09090B]">
+                    {doc.name}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <a
+                    href={`https://drive.google.com/file/d/${doc.id}/view?usp=drivesdk`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B]"
+                  >
+                    Preview <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`https://drive.google.com/uc?export=download&id=${doc.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => toast.success(`Downloading ${doc.name}`)}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0338C0] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#022991]"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" /> Download
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between border-t border-neutral-200 pt-3 text-xs">
+            <span className="text-neutral-500">5 PDF documents available</span>
+            <a
+              href={DRIVE_FOLDER_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[#0338C0] hover:underline"
+            >
+              Open Google Drive Folder <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </DialogContent>
       </Dialog>
