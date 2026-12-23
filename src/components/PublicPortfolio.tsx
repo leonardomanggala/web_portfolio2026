@@ -52,33 +52,43 @@ const DRIVE_FOLDER_URL =
 const DRIVE_DOCUMENTS = [
   {
     id: '17HFI3K7Po8iCVqnS7ouRXxaZCl8JunW2',
-    name: 'RESUME_Leonardo Manggala Wardhana_2026.pdf',
-    category: 'Resume / CV',
+    title: 'Curriculum Vitae & Resume (2026)',
+    fileName: 'RESUME_Leonardo Manggala Wardhana_2026.pdf',
+    category: 'Primary CV',
     size: '3.0 MB',
+    isPrimary: true,
   },
   {
     id: '1WZ8En3-kYSv_ndvoBQ4JmJp-lDtrGtH5',
-    name: 'Portfolio_UIX Design_Leonardo Manggala.pdf',
-    category: 'UI/UX Portfolio',
+    title: 'UI/UX Design Portfolio',
+    fileName: 'Portfolio_UIX Design_Leonardo Manggala.pdf',
+    category: 'Product & SaaS',
     size: '8.7 MB',
+    isPrimary: false,
   },
   {
     id: '139YAnlTcd7oX6NSPHMu_F5MchKDQYJN2',
-    name: 'Portfolio_Design_Leonardo Manggala.pdf',
-    category: 'Brand & Graphic',
+    title: 'Graphic & Brand Design Portfolio',
+    fileName: 'Portfolio_Design_Leonardo Manggala.pdf',
+    category: 'Brand & Print',
     size: '9.1 MB',
+    isPrimary: false,
   },
   {
     id: '1R7EeIC298WiVbintz1j1ju0Gidn4UFBm',
-    name: 'Case UX MY Lab Neurabot.pdf',
-    category: 'UX Case Study',
+    title: 'MyLab Digital Pathology — UX Case Study',
+    fileName: 'Case UX MY Lab Neurabot.pdf',
+    category: 'Case Study',
     size: '7.1 MB',
+    isPrimary: false,
   },
   {
     id: '13ukjxGCn-mUMGnv2UoEssIum8hXCNAtA',
-    name: 'Brand Identity Design-Neurabot.pdf',
-    category: 'Brand Guidelines',
+    title: 'Neurabot Brand Identity Guidelines',
+    fileName: 'Brand Identity Design-Neurabot.pdf',
+    category: 'Brand System',
     size: '3.4 MB',
+    isPrimary: false,
   },
 ];
 
@@ -1006,33 +1016,34 @@ export function PublicPortfolio({
 
       {/* GOOGLE DRIVE PDF DOCUMENT PICKER DIALOG */}
       <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto border-neutral-200 bg-white sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold text-[#09090B]">
-              Download Portfolio &amp; Resume PDF
+        <DialogContent className="max-h-[85vh] overflow-y-auto border-neutral-200 bg-white p-0 sm:max-w-xl">
+          <DialogHeader className="border-b border-neutral-200 px-6 py-5 text-left">
+            <DialogTitle className="text-base font-semibold tracking-tight text-[#09090B]">
+              Download Documents
             </DialogTitle>
             <DialogDescription className="text-xs text-neutral-500">
-              Select a document from Google Drive (Portfolio Leonardo Manggala_2026).
+              Resume, selected portfolios, and case studies hosted on Google Drive.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2.5 pt-2">
-            {DRIVE_DOCUMENTS.map((doc) => (
+          <div className="px-6 py-5">
+            {/* Primary Document: Resume */}
+            {DRIVE_DOCUMENTS.filter((d) => d.isPrimary).map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50/60 p-3.5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-lg border border-neutral-200 bg-[#FAFAFA] p-4 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#0338C0]">
-                      {doc.category}
-                    </span>
-                    <span className="font-mono text-[10px] text-neutral-500 tabular-nums">
-                      {doc.size}
-                    </span>
+                  <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-500">
+                    <span className="text-[#0338C0]">{doc.category}</span>
+                    <span>•</span>
+                    <span className="font-mono tabular-nums">PDF, {doc.size}</span>
                   </div>
-                  <p className="mt-1.5 truncate text-xs font-semibold text-[#09090B]">
-                    {doc.name}
+                  <p className="mt-1 text-sm font-semibold tracking-tight text-[#09090B]">
+                    {doc.title}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-neutral-500">
+                    {doc.fileName}
                   </p>
                 </div>
 
@@ -1041,33 +1052,85 @@ export function PublicPortfolio({
                     href={`https://drive.google.com/file/d/${doc.id}/view?usp=drivesdk`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B]"
+                    aria-label={`Preview ${doc.title}`}
+                    className="inline-flex h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B]"
                   >
-                    Preview <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    Preview
                   </a>
                   <a
                     href={`https://drive.google.com/uc?export=download&id=${doc.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    onClick={() => toast.success(`Downloading ${doc.name}`)}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0338C0] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#022991]"
+                    onClick={() => toast.success(`Downloading ${doc.title}`)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#0338C0] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#022991]"
                   >
-                    <Download className="h-3 w-3" aria-hidden="true" /> Download
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download
                   </a>
                 </div>
               </div>
             ))}
+
+            {/* Supporting Documents: Editorial Hairline List */}
+            <div className="mt-6">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                Portfolios &amp; Case Studies
+              </p>
+              <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+                {DRIVE_DOCUMENTS.filter((d) => !d.isPrimary).map((doc, idx) => (
+                  <div
+                    key={doc.id}
+                    className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="mt-0.5 font-mono text-[11px] text-neutral-500 tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#09090B]">
+                          {doc.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-neutral-500 tabular-nums">
+                          {doc.category} • PDF, {doc.size}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5 pl-6 sm:pl-0">
+                      <a
+                        href={`https://drive.google.com/file/d/${doc.id}/view?usp=drivesdk`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Preview ${doc.title}`}
+                        className="inline-flex h-8 items-center rounded-md px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-[#09090B]"
+                      >
+                        Preview
+                      </a>
+                      <a
+                        href={`https://drive.google.com/uc?export=download&id=${doc.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Download ${doc.title}`}
+                        onClick={() => toast.success(`Downloading ${doc.title}`)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-[#09090B] transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+                      >
+                        <Download className="h-3 w-3" aria-hidden="true" /> Download
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-neutral-200 pt-3 text-xs">
-            <span className="text-neutral-500">5 PDF documents available</span>
+          <div className="flex items-center justify-between border-t border-neutral-200 bg-[#FAFAFA] px-6 py-3.5 text-xs">
+            <span className="text-neutral-500">Portfolio Leonardo Manggala_2026</span>
             <a
               href={DRIVE_FOLDER_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#0338C0] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#09090B] hover:text-[#0338C0]"
             >
-              Open Google Drive Folder <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Open Drive Folder <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </DialogContent>
