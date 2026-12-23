@@ -92,12 +92,52 @@
 }
 
 .ease-expo-out {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.editorial-aurora {
+  background:
+    radial-gradient(65% 55% at 12% 8%, rgba(3, 56, 192, 0.07) 0%, rgba(3, 56, 192, 0) 70%),
+    radial-gradient(55% 50% at 88% 14%, rgba(0, 195, 208, 0.065) 0%, rgba(0, 195, 208, 0) 68%),
+    radial-gradient(50% 45% at 52% 0%, rgba(79, 70, 229, 0.045) 0%, rgba(79, 70, 229, 0) 72%),
+    linear-gradient(180deg, #F5F7FC 0%, #FAFAFA 580px);
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-enter {
+  animation: hero-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-hover-lift {
+    transition: transform 240ms cubic-bezier(0.19, 1, 0.22, 1), border-color 200ms ease;
+  }
+  .card-hover-lift:hover {
+    transform: translate3d(0, -2px, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
+  }
+  .animate-hero-enter {
+    animation: none !important;
+  }
+  .card-hover-lift,
+  .card-hover-lift:hover {
+    transform: none !important;
+    transition: border-color 200ms ease !important;
   }
   .motion-safe-scale {
     transform: none !important;

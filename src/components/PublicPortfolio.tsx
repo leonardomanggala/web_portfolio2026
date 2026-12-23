@@ -234,7 +234,7 @@ export function PublicPortfolio({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] antialiased selection:bg-[#0338C0] selection:text-white">
+    <div className="editorial-aurora min-h-screen text-[#09090B] antialiased selection:bg-[#0338C0] selection:text-white">
       <a
         href="#selected-work"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#0338C0] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -325,29 +325,41 @@ export function PublicPortfolio({
       <main className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-12">
         {/* 2. EDITORIAL HERO SECTION */}
         <section className="pt-10 pb-0 sm:pt-14 md:pt-24">
-          <div className="mb-5 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-[11px] font-medium leading-snug text-neutral-700 shadow-2xs sm:mb-6 sm:rounded-full sm:px-3.5 sm:py-1 sm:text-xs">
+          <div
+            className="animate-hero-enter mb-5 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white/90 px-3 py-1.5 text-[11px] font-medium leading-snug text-neutral-700 shadow-2xs backdrop-blur-xs sm:mb-6 sm:rounded-full sm:px-3.5 sm:py-1 sm:text-xs"
+            style={{ animationDelay: '0ms' }}
+          >
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0338C0]" aria-hidden="true" />
             <span>{siteSettings.availabilityBadge}</span>
           </div>
 
-          <h1 className="max-w-4xl text-[2rem] leading-[1.12] font-semibold tracking-tight text-[#09090B] sm:text-5xl md:text-6xl md:leading-[1.08]">
+          <h1
+            className="animate-hero-enter max-w-4xl text-[2rem] leading-[1.12] font-semibold tracking-tight text-[#09090B] sm:text-5xl md:text-6xl md:leading-[1.08]"
+            style={{ animationDelay: '45ms' }}
+          >
             {siteSettings.heroHeadline}
           </h1>
 
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-600 sm:mt-6 sm:text-base md:text-lg">
+          <p
+            className="animate-hero-enter mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-600 sm:mt-6 sm:text-base md:text-lg"
+            style={{ animationDelay: '90ms' }}
+          >
             {siteSettings.heroSubtitle}
           </p>
 
-          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+          <div
+            className="animate-hero-enter mt-7 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
+            style={{ animationDelay: '135ms' }}
+          >
             <button
               onClick={() => scrollToSection('selected-work')}
-              className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-[#0338C0] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#022991] sm:w-auto"
+              className="col-span-2 inline-flex min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-md bg-[#0338C0] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#022991] active:scale-[0.98] sm:w-auto"
             >
               Explore Selected Work <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               onClick={() => setResumeOpen(true)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-colors hover:bg-neutral-100 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white/95 px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-[background-color,border-color,transform] duration-150 hover:border-neutral-400 hover:bg-neutral-100 active:scale-[0.98] sm:px-5 sm:text-sm"
             >
               <FileText className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
               <span>Resume Summary</span>
@@ -355,14 +367,17 @@ export function PublicPortfolio({
             <button
               type="button"
               onClick={() => setDownloadDialogOpen(true)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-colors hover:border-neutral-400 hover:bg-neutral-100 sm:px-4 sm:text-sm"
+              className="inline-flex min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white/95 px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-[background-color,border-color,transform] duration-150 hover:border-neutral-400 hover:bg-neutral-100 active:scale-[0.98] sm:px-4 sm:text-sm"
             >
               <Download className="h-4 w-4 shrink-0 text-[#0338C0]" aria-hidden="true" />
               <span>Download PDF</span>
             </button>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 border-t border-neutral-200 py-7 sm:mt-14 sm:grid-cols-3 sm:gap-6 sm:py-8 md:py-10">
+          <div
+            className="animate-hero-enter mt-10 grid grid-cols-1 gap-5 border-t border-neutral-200 py-7 sm:mt-14 sm:grid-cols-3 sm:gap-6 sm:py-8 md:py-10"
+            style={{ animationDelay: '180ms' }}
+          >
             <div>
               <p className="text-2xl font-semibold tracking-tight tabular-nums">
                 {siteSettings.experienceYears} Experience
@@ -468,7 +483,7 @@ export function PublicPortfolio({
                         openProject(project.id);
                       }
                     }}
-                    className={`group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors duration-200 hover:border-neutral-400 ${getPublicGridSpanClass(
+                    className={`card-hover-lift group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white hover:border-neutral-400 ${getPublicGridSpanClass(
                       project.gridSpan
                     )} ${isFullFeatured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'}`}
                   >
