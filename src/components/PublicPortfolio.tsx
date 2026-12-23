@@ -425,14 +425,23 @@ export function PublicPortfolio({
               onValueChange={(val) => setActiveFilter(val as 'all' | 'uiux' | 'brand')}
               className="w-full sm:w-auto"
             >
-              <TabsList className="grid w-full grid-cols-3 bg-neutral-200/70 sm:inline-flex sm:w-auto">
-                <TabsTrigger value="all" className="px-2 text-[11px] sm:px-3 sm:text-sm">
+              <TabsList className="grid w-full grid-cols-3 border border-neutral-200/75 bg-white/45 backdrop-blur-md sm:inline-flex sm:w-auto">
+                <TabsTrigger
+                  value="all"
+                  className="px-2 text-[11px] data-[state=active]:bg-white/95 data-[state=active]:text-[#09090B] data-[state=active]:shadow-xs sm:px-3 sm:text-sm"
+                >
                   All ({publishedProjects.length})
                 </TabsTrigger>
-                <TabsTrigger value="uiux" className="px-2 text-[11px] sm:px-3 sm:text-sm">
+                <TabsTrigger
+                  value="uiux"
+                  className="px-2 text-[11px] data-[state=active]:bg-white/95 data-[state=active]:text-[#09090B] data-[state=active]:shadow-xs sm:px-3 sm:text-sm"
+                >
                   UI/UX Systems
                 </TabsTrigger>
-                <TabsTrigger value="brand" className="px-2 text-[11px] sm:px-3 sm:text-sm">
+                <TabsTrigger
+                  value="brand"
+                  className="px-2 text-[11px] data-[state=active]:bg-white/95 data-[state=active]:text-[#09090B] data-[state=active]:shadow-xs sm:px-3 sm:text-sm"
+                >
                   Brand &amp; Pack
                 </TabsTrigger>
               </TabsList>
