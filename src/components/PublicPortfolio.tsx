@@ -242,7 +242,7 @@ export function PublicPortfolio({
         Skip to selected work
       </a>
       {/* 1. STICKY MINIMAL HEADER */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-[#FAFAFA]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-neutral-200/60 bg-white/45 backdrop-blur-md supports-[backdrop-filter]:bg-white/35">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:h-16 sm:px-6 md:px-12">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -283,7 +283,7 @@ export function PublicPortfolio({
             </button>
             <button
               onClick={() => onNavigate(isAuthenticated ? '/admin' : '/login')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B] sm:px-3"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-200/80 bg-white/70 px-2.5 text-xs font-medium text-neutral-700 backdrop-blur-xs transition-colors hover:border-neutral-400 hover:bg-white hover:text-[#09090B] sm:px-3"
             >
               <Lock className="h-3.5 w-3.5 text-[#0338C0]" aria-hidden="true" />
               <span>Admin CMS</span>
@@ -326,7 +326,7 @@ export function PublicPortfolio({
         {/* 2. EDITORIAL HERO SECTION */}
         <section className="pt-10 pb-0 sm:pt-14 md:pt-24">
           <div
-            className="animate-hero-enter mb-5 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white/90 px-3 py-1.5 text-[11px] font-medium leading-snug text-neutral-700 shadow-2xs backdrop-blur-xs sm:mb-6 sm:rounded-full sm:px-3.5 sm:py-1 sm:text-xs"
+            className="animate-hero-enter mb-5 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200/70 bg-white/65 px-3 py-1.5 text-[11px] font-medium leading-snug text-neutral-700 backdrop-blur-md sm:mb-6 sm:rounded-full sm:px-3.5 sm:py-1 sm:text-xs"
             style={{ animationDelay: '0ms' }}
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0338C0]" aria-hidden="true" />
@@ -483,7 +483,7 @@ export function PublicPortfolio({
                         openProject(project.id);
                       }
                     }}
-                    className={`card-hover-lift group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white hover:border-neutral-400 ${getPublicGridSpanClass(
+                    className={`card-hover-lift group cursor-pointer overflow-hidden rounded-xl border border-neutral-200/80 bg-white/65 backdrop-blur-md transition-colors duration-200 hover:border-neutral-400/80 hover:bg-white/85 ${getPublicGridSpanClass(
                       project.gridSpan
                     )} ${isFullFeatured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'}`}
                   >
@@ -614,7 +614,7 @@ export function PublicPortfolio({
                 {AWARDS.map((award) => (
                   <div
                     key={award.title}
-                    className="rounded-xl border border-neutral-200 bg-white p-4"
+                    className="rounded-xl border border-neutral-200/80 bg-white/65 p-4 backdrop-blur-md"
                   >
                     <span className="font-mono text-xs font-semibold text-[#0338C0] tabular-nums">
                       {award.year}
