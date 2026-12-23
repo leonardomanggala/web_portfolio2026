@@ -242,8 +242,8 @@ export function PublicPortfolio({
         Skip to selected work
       </a>
       {/* 1. STICKY MINIMAL HEADER */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-[#FAFAFA]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 md:px-12">
+      <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-[#FAFAFA]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:h-16 sm:px-6 md:px-12">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="text-sm font-semibold tracking-tight text-[#09090B]"
@@ -272,24 +272,25 @@ export function PublicPortfolio({
             </button>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setResumeOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-200/60 sm:text-sm"
+              aria-label="Open Resume Summary"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-200/60 sm:px-3 sm:text-sm"
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Resume</span>
             </button>
             <button
               onClick={() => onNavigate(isAuthenticated ? '/admin' : '/login')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-[#09090B] sm:px-3"
             >
-              <Lock className="h-3.5 w-3.5 text-[#0338C0]" />
-              Admin CMS
+              <Lock className="h-3.5 w-3.5 text-[#0338C0]" aria-hidden="true" />
+              <span>Admin CMS</span>
             </button>
             <button
               onClick={() => scrollToSection('contact')}
-              className="hidden rounded-md bg-[#09090B] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 sm:inline-flex"
+              className="hidden h-9 rounded-md bg-[#09090B] px-3.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 sm:inline-flex sm:items-center"
             >
               Let&apos;s Talk
             </button>
@@ -298,69 +299,70 @@ export function PublicPortfolio({
         {/* Mobile quick navigation bar */}
         <nav
           aria-label="Mobile section navigation"
-          className="flex items-center justify-around border-t border-neutral-200/80 px-4 py-2 text-xs font-medium text-neutral-600 md:hidden"
+          className="grid grid-cols-3 border-t border-neutral-200/80 px-2 py-1.5 text-center text-xs font-medium text-neutral-600 md:hidden"
         >
           <button
             onClick={() => scrollToSection('selected-work')}
-            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+            className="rounded py-1.5 transition-colors hover:text-[#09090B]"
           >
             Selected Work
           </button>
           <button
             onClick={() => scrollToSection('about')}
-            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+            className="rounded py-1.5 transition-colors hover:text-[#09090B]"
           >
-            About &amp; Experience
+            Experience
           </button>
           <button
             onClick={() => scrollToSection('contact')}
-            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+            className="rounded py-1.5 transition-colors hover:text-[#09090B]"
           >
             Contact
           </button>
         </nav>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-6 md:px-12">
+      <main className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-12">
         {/* 2. EDITORIAL HERO SECTION */}
-        <section className="pt-16 pb-0 md:pt-24">
-          <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#0338C0]" />
-            {siteSettings.availabilityBadge}
+        <section className="pt-10 pb-0 sm:pt-14 md:pt-24">
+          <div className="mb-5 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-[11px] font-medium leading-snug text-neutral-700 shadow-2xs sm:mb-6 sm:rounded-full sm:px-3.5 sm:py-1 sm:text-xs">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0338C0]" aria-hidden="true" />
+            <span>{siteSettings.availabilityBadge}</span>
           </div>
 
-          <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-[#09090B] sm:text-5xl md:text-6xl md:leading-[1.08]">
+          <h1 className="max-w-4xl text-[2rem] leading-[1.12] font-semibold tracking-tight text-[#09090B] sm:text-5xl md:text-6xl md:leading-[1.08]">
             {siteSettings.heroHeadline}
           </h1>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 md:text-lg">
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-neutral-600 sm:mt-6 sm:text-base md:text-lg">
             {siteSettings.heroSubtitle}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <button
               onClick={() => scrollToSection('selected-work')}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#0338C0] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#022991]"
+              className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-[#0338C0] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#022991] sm:w-auto"
             >
               Explore Selected Work <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               onClick={() => setResumeOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-5 py-2.5 text-sm font-medium text-[#09090B] shadow-2xs transition-colors hover:bg-neutral-100"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-colors hover:bg-neutral-100 sm:px-5 sm:text-sm"
             >
-              <FileText className="h-4 w-4 text-neutral-500" aria-hidden="true" /> View Resume
-              Summary
+              <FileText className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
+              <span>Resume Summary</span>
             </button>
             <button
               type="button"
               onClick={() => setDownloadDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-[#09090B] shadow-2xs transition-colors hover:border-neutral-400 hover:bg-neutral-100"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] shadow-2xs transition-colors hover:border-neutral-400 hover:bg-neutral-100 sm:px-4 sm:text-sm"
             >
-              <Download className="h-4 w-4 text-[#0338C0]" aria-hidden="true" /> Download PDF
+              <Download className="h-4 w-4 shrink-0 text-[#0338C0]" aria-hidden="true" />
+              <span>Download PDF</span>
             </button>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-6 border-t border-neutral-200 py-8 sm:grid-cols-3 md:py-10">
+          <div className="mt-10 grid grid-cols-1 gap-5 border-t border-neutral-200 py-7 sm:mt-14 sm:grid-cols-3 sm:gap-6 sm:py-8 md:py-10">
             <div>
               <p className="text-2xl font-semibold tracking-tight tabular-nums">
                 {siteSettings.experienceYears} Experience
@@ -391,9 +393,9 @@ export function PublicPortfolio({
         {/* 3. SELECTED WORK — ASYMMETRIC 12-COLUMN GRID */}
         <section
           id="selected-work"
-          className="scroll-mt-20 border-t border-neutral-200 py-16 md:py-24"
+          className="scroll-mt-28 border-t border-neutral-200 py-12 sm:py-16 md:scroll-mt-20 md:py-24"
         >
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                 Selected Work
@@ -406,16 +408,17 @@ export function PublicPortfolio({
             <Tabs
               value={activeFilter}
               onValueChange={(val) => setActiveFilter(val as 'all' | 'uiux' | 'brand')}
+              className="w-full sm:w-auto"
             >
-              <TabsList className="bg-neutral-200/70">
-                <TabsTrigger value="all" className="text-xs sm:text-sm">
+              <TabsList className="grid w-full grid-cols-3 bg-neutral-200/70 sm:inline-flex sm:w-auto">
+                <TabsTrigger value="all" className="px-2 text-[11px] sm:px-3 sm:text-sm">
                   All ({publishedProjects.length})
                 </TabsTrigger>
-                <TabsTrigger value="uiux" className="text-xs sm:text-sm">
+                <TabsTrigger value="uiux" className="px-2 text-[11px] sm:px-3 sm:text-sm">
                   UI/UX Systems
                 </TabsTrigger>
-                <TabsTrigger value="brand" className="text-xs sm:text-sm">
-                  Brand &amp; Packaging
+                <TabsTrigger value="brand" className="px-2 text-[11px] sm:px-3 sm:text-sm">
+                  Brand &amp; Pack
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -473,10 +476,10 @@ export function PublicPortfolio({
                     <div
                       className={`relative overflow-hidden border-neutral-200 ${
                         isFullFeatured
-                          ? 'min-h-[280px] border-b lg:col-span-7 lg:min-h-[340px] lg:border-b-0 lg:border-r'
+                          ? 'min-h-[240px] border-b sm:min-h-[280px] lg:col-span-7 lg:min-h-[340px] lg:border-b-0 lg:border-r'
                           : project.gridSpan === 'third' && activeFilter === 'all'
-                            ? 'aspect-[4/5] border-b'
-                            : 'h-60 border-b'
+                            ? 'h-60 border-b sm:h-auto sm:aspect-[4/5]'
+                            : 'h-56 border-b sm:h-60'
                       }`}
                     >
                       <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
@@ -537,7 +540,7 @@ export function PublicPortfolio({
         {/* 4. ABOUT, EXPERIENCE & HONORS */}
         <section
           id="about"
-          className="scroll-mt-20 grid grid-cols-1 gap-12 border-t border-neutral-200 py-16 md:grid-cols-12 md:py-24"
+          className="scroll-mt-28 grid grid-cols-1 gap-10 border-t border-neutral-200 py-12 sm:gap-12 sm:py-16 md:scroll-mt-20 md:grid-cols-12 md:py-24"
         >
           <div className="space-y-6 md:col-span-5">
             <div>
@@ -611,13 +614,16 @@ export function PublicPortfolio({
         </section>
 
         {/* 5. FOOTER CTA */}
-        <footer id="contact" className="scroll-mt-20 border-t border-neutral-200 py-16 md:py-24">
+        <footer
+          id="contact"
+          className="scroll-mt-28 border-t border-neutral-200 py-12 sm:py-16 md:scroll-mt-20 md:py-24"
+        >
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                 Get in Touch
               </p>
-              <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
+              <h2 className="mt-2 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">
                 Have a complex product or brand story to clarify?
               </h2>
               <div className="mt-6">
@@ -625,7 +631,7 @@ export function PublicPortfolio({
                   onClick={() =>
                     copyToClipboard(siteSettings.contactEmail, 'Email copied to clipboard!', true)
                   }
-                  className="inline-flex items-center gap-2 rounded-md bg-[#09090B] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[#09090B] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 sm:w-auto"
                 >
                   {emailCopied ? (
                     <Check className="h-4 w-4 text-emerald-400" />
@@ -916,12 +922,12 @@ export function PublicPortfolio({
 
                 {/* Previous / Next Case Study Navigation */}
                 {(adjacentProjects.prev || adjacentProjects.next) && (
-                  <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-6">
+                  <div className="flex flex-col gap-2.5 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     {adjacentProjects.prev ? (
                       <button
                         type="button"
                         onClick={() => openProject(adjacentProjects.prev!.id)}
-                        className="group flex min-w-0 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-left transition-colors hover:border-neutral-400"
+                        className="group flex w-full min-w-0 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-left transition-colors hover:border-neutral-400 sm:w-auto"
                       >
                         <ChevronLeft
                           className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:-translate-x-0.5"
@@ -935,13 +941,13 @@ export function PublicPortfolio({
                         </div>
                       </button>
                     ) : (
-                      <div />
+                      <div className="hidden sm:block" />
                     )}
                     {adjacentProjects.next && (
                       <button
                         type="button"
                         onClick={() => openProject(adjacentProjects.next!.id)}
-                        className="group flex min-w-0 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-right transition-colors hover:border-neutral-400"
+                        className="group flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-left transition-colors hover:border-neutral-400 sm:w-auto sm:justify-end sm:text-right"
                       >
                         <div className="min-w-0">
                           <p className="font-mono text-[10px] text-neutral-500">Next</p>
