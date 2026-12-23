@@ -97,12 +97,12 @@
 
 .editorial-aurora {
   background:
-    radial-gradient(60% 50% at 0% 16%, rgba(3, 56, 192, 0.17) 0%, rgba(3, 56, 192, 0) 70%),
-    radial-gradient(50% 45% at 6% 52%, rgba(0, 195, 208, 0.14) 0%, rgba(0, 195, 208, 0) 68%),
-    radial-gradient(55% 45% at 92% 12%, rgba(0, 195, 208, 0.14) 0%, rgba(0, 195, 208, 0) 68%),
-    radial-gradient(50% 40% at 48% 0%, rgba(79, 70, 229, 0.10) 0%, rgba(79, 70, 229, 0) 72%),
-    radial-gradient(45% 40% at 12% 82%, rgba(3, 56, 192, 0.09) 0%, rgba(3, 56, 192, 0) 70%),
-    linear-gradient(180deg, #EEF2FC 0%, #F4F7FB 50%, #FAFAFA 100%);
+    radial-gradient(60% 50% at 0% 16%, rgba(3, 56, 192, 0.11) 0%, rgba(3, 56, 192, 0) 70%),
+    radial-gradient(50% 45% at 6% 52%, rgba(0, 195, 208, 0.09) 0%, rgba(0, 195, 208, 0) 68%),
+    radial-gradient(55% 45% at 92% 12%, rgba(0, 195, 208, 0.095) 0%, rgba(0, 195, 208, 0) 68%),
+    radial-gradient(50% 40% at 48% 0%, rgba(79, 70, 229, 0.065) 0%, rgba(79, 70, 229, 0) 72%),
+    radial-gradient(45% 40% at 12% 82%, rgba(3, 56, 192, 0.06) 0%, rgba(3, 56, 192, 0) 70%),
+    linear-gradient(180deg, #F3F6FD 0%, #F7F9FC 50%, #FAFAFA 100%);
 }
 
 @keyframes hero-enter {

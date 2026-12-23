@@ -483,13 +483,13 @@ export function PublicPortfolio({
                         openProject(project.id);
                       }
                     }}
-                    className={`card-hover-lift group cursor-pointer overflow-hidden rounded-xl border border-neutral-200/80 bg-white/65 backdrop-blur-md transition-colors duration-200 hover:border-neutral-400/80 hover:bg-white/85 ${getPublicGridSpanClass(
+                    className={`card-hover-lift group cursor-pointer overflow-hidden rounded-xl border border-white/80 bg-white/45 ring-1 ring-neutral-200/75 backdrop-blur-xl shadow-[0_6px_28px_-6px_rgba(3,56,192,0.07)] transition-colors duration-200 hover:bg-white/65 hover:ring-neutral-400/75 ${getPublicGridSpanClass(
                       project.gridSpan
                     )} ${isFullFeatured ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'}`}
                   >
                     {/* Card Visual */}
                     <div
-                      className={`relative overflow-hidden border-neutral-200 ${
+                      className={`relative overflow-hidden border-neutral-200/70 ${
                         isFullFeatured
                           ? 'min-h-[240px] border-b sm:min-h-[280px] lg:col-span-7 lg:min-h-[340px] lg:border-b-0 lg:border-r'
                           : project.gridSpan === 'third' && activeFilter === 'all'
@@ -500,7 +500,7 @@ export function PublicPortfolio({
                       <div className="motion-safe-scale ease-expo-out h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
                         <SlideVisual slide={coverSlide} accentColor={project.accentColor} />
                       </div>
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/90 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 backdrop-blur-sm tabular-nums">
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md border border-white/60 bg-white/75 px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-800 backdrop-blur-md tabular-nums">
                         <ImageIcon className="h-3 w-3 text-[#0338C0]" aria-hidden="true" />
                         {project.gallery?.length || 0} visuals
                       </span>
@@ -538,7 +538,7 @@ export function PublicPortfolio({
                         {(project.tags || []).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-neutral-200 px-2.5 py-0.5 text-xs text-neutral-600"
+                            className="rounded-md border border-neutral-200/80 bg-white/60 px-2.5 py-0.5 text-xs text-neutral-700 backdrop-blur-xs"
                           >
                             {tag}
                           </span>
