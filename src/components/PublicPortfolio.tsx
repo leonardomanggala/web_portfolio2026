@@ -209,7 +209,7 @@ export function PublicPortfolio({
 
       <main className="mx-auto max-w-[1440px] px-6 md:px-12">
         {/* 2. EDITORIAL HERO SECTION */}
-        <section className="py-16 md:py-24">
+        <section className="pt-16 pb-0 md:pt-24">
           <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-medium text-neutral-700 shadow-2xs">
             <Sparkles className="h-3.5 w-3.5 text-[#0338C0]" />
             {siteSettings.availabilityBadge}
@@ -238,7 +238,7 @@ export function PublicPortfolio({
             </button>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-6 border-t border-neutral-200 pt-8 sm:grid-cols-3">
+          <div className="mt-14 grid grid-cols-1 gap-6 border-t border-neutral-200 py-8 sm:grid-cols-3 md:py-10">
             <div>
               <p className="text-2xl font-semibold tracking-tight tabular-nums">
                 {siteSettings.experienceYears} Experience
