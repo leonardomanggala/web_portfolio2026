@@ -41,6 +41,7 @@ import {
 
 interface PublicPortfolioProps {
   projects: Project[];
+  isLoadingProjects?: boolean;
   siteSettings: SiteSettings;
   isAuthenticated: boolean;
   onNavigate: (path: '/' | '/login' | '/admin') => void;
@@ -94,12 +95,16 @@ const DRIVE_DOCUMENTS = [
 
 export function PublicPortfolio({
   projects,
+  isLoadingProjects = false,
   siteSettings,
   isAuthenticated,
   onNavigate,
 }: PublicPortfolioProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | 'uiux' | 'brand'>('all');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('project');
+  });
   const [lightboxState, setLightboxState] = useState<{
     projectId: string;
     slideIndex: number;
@@ -108,6 +113,32 @@ export function PublicPortfolio({
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [activePersonaId, setActivePersonaId] = useState('selviyanti');
   const [emailCopied, setEmailCopied] = useState(false);
+  const [copiedColorHex, setCopiedColorHex] = useState<string | null>(null);
+
+  const openProject = (projectId: string) => {
+    setSelectedProjectId(projectId);
+    const url = new URL(window.location.href);
+    url.searchParams.set('project', projectId);
+    window.history.pushState({}, '', url.toString());
+  };
+
+  const closeProject = () => {
+    setSelectedProjectId(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('project')) {
+      url.searchParams.delete('project');
+      window.history.pushState({}, '', url.toString());
+    }
+  };
+
+  useEffect(() => {
+    const handlePop = () => {
+      const params = new URLSearchParams(window.location.search);
+      setSelectedProjectId(params.get('project'));
+    };
+    window.addEventListener('popstate', handlePop);
+    return () => window.removeEventListener('popstate', handlePop);
+  }, []);
 
   const publishedProjects = useMemo(
     () => projects.filter((p) => p.published),
@@ -123,6 +154,18 @@ export function PublicPortfolio({
     () => projects.find((p) => p.id === selectedProjectId) || null,
     [projects, selectedProjectId]
   );
+
+  const adjacentProjects = useMemo(() => {
+    if (!selectedProject || publishedProjects.length < 2) {
+      return { prev: null, next: null };
+    }
+    const idx = publishedProjects.findIndex((p) => p.id === selectedProject.id);
+    if (idx === -1) return { prev: null, next: null };
+    return {
+      prev: idx > 0 ? publishedProjects[idx - 1] : null,
+      next: idx < publishedProjects.length - 1 ? publishedProjects[idx + 1] : null,
+    };
+  }, [selectedProject, publishedProjects]);
 
   const lightboxProject = useMemo(
     () => (lightboxState ? projects.find((p) => p.id === lightboxState.projectId) : null),
@@ -252,6 +295,30 @@ export function PublicPortfolio({
             </button>
           </div>
         </div>
+        {/* Mobile quick navigation bar */}
+        <nav
+          aria-label="Mobile section navigation"
+          className="flex items-center justify-around border-t border-neutral-200/80 px-4 py-2 text-xs font-medium text-neutral-600 md:hidden"
+        >
+          <button
+            onClick={() => scrollToSection('selected-work')}
+            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+          >
+            Selected Work
+          </button>
+          <button
+            onClick={() => scrollToSection('about')}
+            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+          >
+            About &amp; Experience
+          </button>
+          <button
+            onClick={() => scrollToSection('contact')}
+            className="rounded px-2 py-1 transition-colors hover:text-[#09090B]"
+          >
+            Contact
+          </button>
+        </nav>
       </header>
 
       <main className="mx-auto max-w-[1440px] px-6 md:px-12">
@@ -322,7 +389,10 @@ export function PublicPortfolio({
         </section>
 
         {/* 3. SELECTED WORK — ASYMMETRIC 12-COLUMN GRID */}
-        <section id="selected-work" className="border-t border-neutral-200 py-16 md:py-24">
+        <section
+          id="selected-work"
+          className="scroll-mt-20 border-t border-neutral-200 py-16 md:py-24"
+        >
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
@@ -351,7 +421,17 @@ export function PublicPortfolio({
             </Tabs>
           </div>
 
-          {filteredProjects.length === 0 ? (
+          {isLoadingProjects ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading portfolio projects"
+              className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+            >
+              <div className="h-[340px] animate-pulse rounded-xl border border-neutral-200 bg-neutral-100 lg:col-span-12" />
+              <div className="h-[340px] animate-pulse rounded-xl border border-neutral-200 bg-neutral-100 lg:col-span-7" />
+              <div className="h-[340px] animate-pulse rounded-xl border border-neutral-200 bg-neutral-100 lg:col-span-5" />
+            </div>
+          ) : filteredProjects.length === 0 ? (
             <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-12 text-center">
               <p className="text-sm font-medium text-neutral-700">
                 No published projects found in this category.
@@ -378,11 +458,11 @@ export function PublicPortfolio({
                     role="button"
                     tabIndex={0}
                     aria-label={`Open case study: ${project.title}`}
-                    onClick={() => setSelectedProjectId(project.id)}
+                    onClick={() => openProject(project.id)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setSelectedProjectId(project.id);
+                        openProject(project.id);
                       }
                     }}
                     className={`group cursor-pointer overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors duration-200 hover:border-neutral-400 ${getPublicGridSpanClass(
@@ -457,7 +537,7 @@ export function PublicPortfolio({
         {/* 4. ABOUT, EXPERIENCE & HONORS */}
         <section
           id="about"
-          className="grid grid-cols-1 gap-12 border-t border-neutral-200 py-16 md:grid-cols-12 md:py-24"
+          className="scroll-mt-20 grid grid-cols-1 gap-12 border-t border-neutral-200 py-16 md:grid-cols-12 md:py-24"
         >
           <div className="space-y-6 md:col-span-5">
             <div>
@@ -531,7 +611,7 @@ export function PublicPortfolio({
         </section>
 
         {/* 5. FOOTER CTA */}
-        <footer id="contact" className="border-t border-neutral-200 py-16 md:py-24">
+        <footer id="contact" className="scroll-mt-20 border-t border-neutral-200 py-16 md:py-24">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
@@ -591,7 +671,7 @@ export function PublicPortfolio({
       <Sheet
         open={Boolean(selectedProject)}
         onOpenChange={(open) => {
-          if (!open) setSelectedProjectId(null);
+          if (!open) closeProject();
         }}
       >
         <SheetContent
@@ -796,25 +876,85 @@ export function PublicPortfolio({
                       Color System (Click to Copy)
                     </h3>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                      {selectedProject.colors.map((color) => (
-                        <button
-                          key={color.hex}
-                          onClick={() =>
-                            copyToClipboard(color.hex, `Copied ${color.name} (${color.hex})`)
-                          }
-                          className="flex items-center gap-2.5 rounded-lg border border-neutral-200 p-2 text-left transition-colors hover:border-neutral-400"
-                        >
-                          <span
-                            className="h-8 w-8 shrink-0 rounded-md border border-black/10"
-                            style={{ backgroundColor: color.hex }}
-                          />
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-medium">{color.name}</p>
-                            <p className="font-mono text-[11px] text-neutral-500">{color.hex}</p>
-                          </div>
-                        </button>
-                      ))}
+                      {selectedProject.colors.map((color) => {
+                        const isCopied = copiedColorHex === color.hex;
+                        return (
+                          <button
+                            key={color.hex}
+                            type="button"
+                            onClick={() => {
+                              copyToClipboard(color.hex, `Copied ${color.name} (${color.hex})`);
+                              setCopiedColorHex(color.hex);
+                              setTimeout(() => setCopiedColorHex(null), 1500);
+                            }}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 p-2 text-left transition-colors hover:border-neutral-400"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                className="h-8 w-8 shrink-0 rounded-md border border-black/10"
+                                style={{ backgroundColor: color.hex }}
+                              />
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-medium">{color.name}</p>
+                                <p className="font-mono text-[11px] text-neutral-500">
+                                  {isCopied ? 'Copied!' : color.hex}
+                                </p>
+                              </div>
+                            </div>
+                            {isCopied && (
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div>
+                )}
+
+                {/* Previous / Next Case Study Navigation */}
+                {(adjacentProjects.prev || adjacentProjects.next) && (
+                  <div className="flex items-center justify-between gap-3 border-t border-neutral-200 pt-6">
+                    {adjacentProjects.prev ? (
+                      <button
+                        type="button"
+                        onClick={() => openProject(adjacentProjects.prev!.id)}
+                        className="group flex min-w-0 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-left transition-colors hover:border-neutral-400"
+                      >
+                        <ChevronLeft
+                          className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:-translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] text-neutral-500">Previous</p>
+                          <p className="truncate text-xs font-semibold text-[#09090B]">
+                            {adjacentProjects.prev.index} / {adjacentProjects.prev.title}
+                          </p>
+                        </div>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+                    {adjacentProjects.next && (
+                      <button
+                        type="button"
+                        onClick={() => openProject(adjacentProjects.next!.id)}
+                        className="group flex min-w-0 items-center gap-2 rounded-lg border border-neutral-200 px-3.5 py-2.5 text-right transition-colors hover:border-neutral-400"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] text-neutral-500">Next</p>
+                          <p className="truncate text-xs font-semibold text-[#09090B]">
+                            {adjacentProjects.next.index} / {adjacentProjects.next.title}
+                          </p>
+                        </div>
+                        <ChevronRight
+                          className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

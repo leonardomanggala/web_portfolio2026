@@ -30,6 +30,7 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>(
     isSupabaseConfigured ? [] : SEED_PROJECTS
   );
+  const [isLoadingProjects, setIsLoadingProjects] = useState(isSupabaseConfigured);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
   const navigate = (path: AppRoute) => {
@@ -70,8 +71,10 @@ export default function App() {
     const unsubProjects = subscribeProjects(
       (items) => {
         setProjects(items);
+        setIsLoadingProjects(false);
       },
       (error) => {
+        setIsLoadingProjects(false);
         toast.error(`Supabase projects error: ${error.message}`);
       }
     );
@@ -133,6 +136,7 @@ export default function App() {
       ) : (
         <PublicPortfolio
           projects={projects}
+          isLoadingProjects={isLoadingProjects}
           siteSettings={siteSettings}
           isAuthenticated={Boolean(user)}
           onNavigate={navigate}
